@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dòng chảy tiền</title>
+<meta name="description" content="Tiền trong nền kinh tế Việt Nam đang dồn vào kênh đầu tư nào: ngân hàng nhà nước, USD, chứng khoán, vàng, bất động sản Hà Nội, tiết kiệm. Số lấy từ trang của nơi phát hành.">
+<meta name="color-scheme" content="light dark">
+<style>
+/* Vỏ trang tĩnh (trang/khung.html): các biến màu, cỡ chữ, khoảng cách mà trang/index.html dùng (trước đây do khung
+   "Data" của claude.ai cấp), nền sáng/tối theo máy người xem. Nội dung và kiểu riêng của trang nằm ở trang/index.html. */
+:root {
+  color-scheme: light dark;
+  --color-bg: #faf9f5; --color-panel: #ffffff; --color-fg: #1f1e1d; --color-fg-muted: #6b6963;
+  --color-border-line: #e2dfd6; --color-ok: #2f7d4e; --color-bad: #c2412d; --color-warn: #b7791f; --color-link: #2a5f9e;
+  --mau-1: #2f6fb3; --mau-2: #d4782f; --mau-3: #2f8f74; --mau-4: #8a5cb8; --mau-5: #b8455d; --mau-6: #7c8a2e;
+  --cds-chart-grid: #ebe9e2; --cds-chart-axis: #cfccc2; --cds-chart-reference: #8a877f; --cds-chart-muted: #b3b0a6;
+  --cds-shadow-popover: 0 6px 24px rgba(20, 20, 19, 0.14);
+  --sk-1: #eeece5; --sk-2: #f7f6f1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #1c1b1a; --color-panel: #262624; --color-fg: #ecebe6; --color-fg-muted: #a8a59c;
+    --color-border-line: #3b3a36; --color-ok: #5fbf85; --color-bad: #ef7461; --color-warn: #e3b04b; --color-link: #8fb8ee;
+    --mau-1: #6ea8e8; --mau-2: #f0a060; --mau-3: #5cc4a5; --mau-4: #b493e0; --mau-5: #e47d92; --mau-6: #b6c35a;
+    --cds-chart-grid: #2f2e2b; --cds-chart-axis: #4a4843; --cds-chart-reference: #8f8c84; --cds-chart-muted: #6b6963;
+    --cds-shadow-popover: 0 6px 24px rgba(0, 0, 0, 0.5);
+    --sk-1: #2a2927; --sk-2: #34332f;
+  }
+}
+:root {
+  --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-anthropic-serif: Georgia, "Noto Serif", "Times New Roman", serif;
+  --cds-font-size-caption: 13px; --cds-font-size-body: 16px; --cds-font-size-heading: 20px; --cds-font-size-title: 30px;
+  --cds-font-weight-medium: 600;
+  --cds-gap-sm: 8px; --cds-gap-md: 16px; --cds-gap-lg: 24px; --cds-gap-xl: 40px; --cds-pad-md: 14px; --cds-radius: 10px;
+  --cds-text-secondary: var(--color-fg-muted); --cds-border: var(--color-border-line); --cds-surface-popover: var(--color-panel);
+  --cds-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); --cds-dur-slow: 320ms;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--color-bg); color: var(--color-fg); font: 16px/1.5 var(--font-anthropic-sans); overflow-x: clip; }
+a { color: var(--color-link); }
+.khung { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
+@media (max-width: 600px) {
+  .khung { padding: 18px 12px 48px; }
+  .khung .dct-input, .khung .dash-select { font-size: 16px; }   /* dưới 16px thì iPhone phóng to khi chạm ô nhập */
+}
+.dash-select { font: inherit; font-size: var(--cds-font-size-caption); padding: 6px 10px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); max-width: 100%; }
+.dash-skeleton { min-height: 1.2em; border-radius: 6px; color: transparent; background: linear-gradient(90deg, var(--sk-1) 25%, var(--sk-2) 50%, var(--sk-1) 75%); background-size: 200% 100%; }
+.dct-kpi .gt.dash-skeleton { min-height: 1.15em; width: 60%; }
+@media (prefers-reduced-motion: no-preference) {
+  .dash-skeleton { animation: dash-sk 1.4s ease-in-out infinite; }
+}
+@keyframes dash-sk { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+[data-source="chi_so"][data-where] { cursor: pointer; }
+[data-source="chi_so"][data-where]:hover { text-decoration: underline dotted; text-underline-offset: 3px; }
+a [data-source="chi_so"][data-where] { cursor: inherit; }
+.dash-nguon { position: absolute; z-index: 10; display: flex; flex-direction: column; gap: 4px; max-width: min(340px, calc(100vw - 16px)); padding: 10px 12px; background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); font-size: var(--cds-font-size-caption); line-height: 1.45; }
+.dash-nguon b { font-weight: var(--cds-font-weight-medium); }
+</style>
+<script src="d3.v7.9.0.min.js"></script>
+<script>/* Bộ chạy của trang tĩnh "Dòng chảy tiền" (16/12/2026), thay khung "Data" của claude.ai. Chỉ làm đúng phần
+   trang/index.html dùng: dash.loader, dash.data, dash.draw, dash.onData, dash.colors. Số đọc từ trang.json cạnh trang.
+
+   Giữ luật của khung cũ, vì trang viết theo luật đó:
+   - hình vẽ là phần tử data-draw="tên"; chạy sau mọi script (lượt "đang tải" trước), chạy lại khi số về, khi bề rộng
+     của chính nó đổi, khi gọi dash.draw(tên);
+   - phần tử nằm dưới [hidden] không chạy (chạy khi bỏ hidden); hình vẽ nằm trong hình vẽ khác không bao giờ được gọi;
+   - dash.onData chạy ngay khi khai, rồi trước các hình vẽ mỗi lần số đổi.
+   Một hình vẽ ném lỗi thì chỉ hình đó hiện dòng lỗi, phần còn lại vẫn vẽ.
+   Thêm so với khung cũ: bấm vào một số (data-source="chi_so") thì hiện nguồn, kỳ, giờ lấy; trang tự tải lại trang.json
+   mỗi 10 phút khi đang mở (máy cập nhật mỗi giờ). */
+(function () {
+  'use strict';
+  var FILE = 'trang.json';
+  var NAP_LAI_PHUT = 10;
+  var loaders = {};
+  var bang = {};
+  var ve = {};
+  var nghe = [];
+  var tep = null;
+  var loiTep = '';
+  var lapLuc = null;
+  var batDau = false;
+  var lanNap = 0;
+  var gan = new WeakMap();
+  var rong = new WeakMap();
+  var daTheoDoi = new WeakSet();
+
+  function dangTai() { return tep === null && !loiTep; }
+  function chu(e) { return String((e && e.message) || e); }
+
+  function data(id) {
+    if (bang[id]) return bang[id];
+    if (dangTai()) return {status: 'loading', data: [], columns: [], message: '', refreshing: false, truncated: false};
+    if (loiTep) return {status: 'error', data: [], columns: [], message: loiTep, refreshing: false, truncated: false};
+    return {status: 'missing', data: [], columns: [], message: 'Trang không khai nguồn ' + id, refreshing: false, truncated: false};
+  }
+
+  function tinhBang() {
+    bang = {};
+    Object.keys(loaders).forEach(function (id) {
+      try {
+        var kq = loaders[id]({answer: tep, items: [tep], args: {}});
+        var dong = Array.isArray(kq) ? kq : (kq && Array.isArray(kq.rows)) ? kq.rows : (kq && Array.isArray(kq.data)) ? kq.data : null;
+        if (!dong) throw new Error('trang.json không có bảng ' + id);
+        bang[id] = {status: 'ok', data: dong, columns: dong.length ? Object.keys(dong[0]) : [], message: '',
+                    refreshing: false, truncated: false};
+      } catch (e) {
+        bang[id] = {status: 'error', data: [], columns: [], message: chu(e), refreshing: false, truncated: false};
+      }
+    });
+  }
+
+  var ro = ('ResizeObserver' in window) ? new ResizeObserver(function (ds) {
+    for (var i = 0; i < ds.length; i++) {
+      var el = ds[i].target;
+      var w = Math.round(ds[i].contentRect.width);
+      var cu = rong.get(el);
+      rong.set(el, w);
+      if (cu !== undefined && cu !== w) chayMot(el);
+    }
+  }) : null;
+
+  function chayMot(el) {
+    var ten = el.getAttribute('data-draw');
+    var f = ve[ten];
+    if (!f || !el.isConnected || el.closest('[hidden]')) return;
+    var cha = el.parentElement;
+    if (cha && cha.closest('[data-draw]')) return;
+    try {
+      if (typeof f === 'function') {
+        f(el);
+      } else {
+        var g = gan.get(el);
+        if (!g) { el.replaceChildren(); g = {made: f.mount ? f.mount(el) : undefined}; gan.set(el, g); }
+        if (f.update) f.update(el, g.made);
+      }
+    } catch (e) {
+      if (window.console) console.error('[dash] hình vẽ ' + ten + ':', e);
+      if (typeof f === 'object' && f.unmount && gan.has(el)) { try { f.unmount(el, gan.get(el).made); } catch (e2) { /* bỏ */ } }
+      gan.delete(el);
+      el.textContent = 'Không vẽ được phần này (' + ten + '): ' + chu(e);
+    }
+    if (!dangTai()) el.classList.remove('dash-skeleton');
+    if (ro && !daTheoDoi.has(el)) { daTheoDoi.add(el); ro.observe(el); }
+  }
+
+  function chayTen(ten) {
+    var ds = document.querySelectorAll('[data-draw]');
+    for (var i = 0; i < ds.length; i++) if (ds[i].getAttribute('data-draw') === ten) chayMot(ds[i]);
+  }
+
+  function goiNghe(fn) {
+    try { fn(); } catch (e) { if (window.console) console.error('[dash] onData:', e); }
+  }
+
+  function chayTatCa() {
+    for (var i = 0; i < nghe.length; i++) goiNghe(nghe[i]);
+    var ds = document.querySelectorAll('[data-draw]');
+    for (var j = 0; j < ds.length; j++) chayMot(ds[j]);
+  }
+
+  function nap(lai) {
+    lanNap = Date.now();
+    return fetch(FILE, {cache: 'no-cache'}).then(function (r) {
+      if (!r.ok) throw new Error('Không tải được số (mã ' + r.status + ')');
+      return r.json();
+    }).then(function (j) {
+      if (lai && j && j.lap_luc === lapLuc) return;
+      tep = j;
+      lapLuc = j && j.lap_luc;
+      loiTep = '';
+      tinhBang();
+      chayTatCa();
+    }).catch(function (e) {
+      if (lai && tep) return;   // tải lại hỏng thì giữ số đang hiện
+      loiTep = chu(e);
+      bang = {};
+      chayTatCa();
+    });
+  }
+
+  function batDauChay() {
+    if (batDau) return;
+    batDau = true;
+    if ('MutationObserver' in window) {
+      new MutationObserver(function (ms) {
+        for (var i = 0; i < ms.length; i++) {
+          var t = ms[i].target;
+          if (t.nodeType !== 1 || t.hasAttribute('hidden')) continue;
+          if (t.hasAttribute('data-draw')) chayMot(t);
+          var ds = t.querySelectorAll('[data-draw]');
+          for (var k = 0; k < ds.length; k++) chayMot(ds[k]);
+        }
+      }).observe(document.body, {attributes: true, attributeFilter: ['hidden'], subtree: true});
+    }
+    chayTatCa();
+    nap(false);
+    setInterval(function () { if (!document.hidden) nap(true); }, NAP_LAI_PHUT * 60000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && Date.now() - lanNap > 5 * 60000) nap(true);
+    });
+  }
+
+  /* ---- bấm vào số: nguồn, kỳ, giờ lấy ---- */
+  var hop = null;
+  function dongHop() { if (hop) { hop.remove(); hop = null; } }
+  function ngay(s) { return (s && s.length >= 10) ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : (s || ''); }
+  function dong(cha, the, lop, noi) { var x = document.createElement(the); if (lop) x.className = lop; if (noi) x.textContent = noi; cha.append(x); return x; }
+  function moHop(el, r) {
+    dongHop();
+    hop = document.createElement('div');
+    hop.className = 'dash-nguon';
+    hop.setAttribute('role', 'dialog');
+    hop.setAttribute('aria-label', 'Nguồn của số');
+    dong(hop, 'b', '', r.ten || r.ma);
+    var tam = r.tam === true || r.tam === 'true';
+    dong(hop, 'span', '', 'Kỳ ' + ngay(r.ky) + (tam ? ', số tạm lấy lúc ' + r.luc + ' (lượt 17:40 thay bằng số chốt)' : r.luc ? ', lấy lúc ' + r.luc : ''));
+    dong(hop, 'span', '', 'Nguồn: ' + (r.nguon || '') + (r.hang ? ' (hạng ' + r.hang + ')' : ''));
+    var url = String(r.url || '');
+    if (/^https?:\/\//.test(url)) {
+      var a = dong(hop, 'a', '', 'Mở trang nguồn');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
+    document.body.append(hop);
+    var b = el.getBoundingClientRect();
+    var w = hop.offsetWidth;
+    var x = Math.max(8, Math.min(b.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - w - 8));
+    hop.style.left = x + 'px';
+    hop.style.top = (b.bottom + window.scrollY + 6) + 'px';
+  }
+  document.addEventListener('click', function (ev) {
+    if (hop && hop.contains(ev.target)) return;
+    var el = ev.target.closest && ev.target.closest('[data-source="chi_so"][data-where^="ma="]');
+    if (!el || el.closest('a, button')) { dongHop(); return; }   // số nằm trong liên kết: để liên kết chạy
+    var ma = decodeURIComponent(el.getAttribute('data-where').slice(3));
+    var r = (data('chi_so').data || []).find(function (x) { return x.ma === ma; });
+    if (r) moHop(el, r); else dongHop();
+  });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') dongHop(); });
+
+  window.dash = {
+    loader: function (id, o) { loaders[id] = (o && o.fn) || function (x) { return x.answer; }; if (tep !== null) { tinhBang(); chayTatCa(); } },
+    data: data,
+    draw: function (ten, fn) {
+      if (fn !== undefined) ve[ten] = fn;
+      if (batDau) chayTen(ten);
+    },
+    onData: function (fn) { nghe.push(fn); goiNghe(fn); },
+    colors: ['var(--mau-1)', 'var(--mau-2)', 'var(--mau-3)', 'var(--mau-4)', 'var(--mau-5)', 'var(--mau-6)'],
+    refresh: function () { if (batDau) nap(false); },
+    params: function () { return {}; },
+    setParams: function () {},
+    resetParams: function () {},
+    setLink: function () {}
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', batDauChay);
+  else setTimeout(batDauChay, 0);
+})();
+</script>
+</head>
+<body>
+<main class="khung">
+<style>
+/* Bố cục: một cột đọc từ trên xuống — tóm tắt, bản đồ dòng chảy (nguồn -> ngân hàng -> kênh), rồi từng kênh;
+   màn rộng thì số liệu và biểu đồ đứng cạnh nhau, màn hẹp (điện thoại) xếp chồng. */
+.dct { container: dct / inline-size; display: flex; flex-direction: column; gap: var(--cds-gap-xl); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
+.dct * { box-sizing: border-box; }
+.dct h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.dct h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+.dct h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.dct p { margin: 0; line-height: 1.5; max-width: 70ch; }
+.dct-muted { color: var(--color-fg-muted); }
+.dct-cap { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.dct-num { font-variant-numeric: tabular-nums; }
+.dct-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.dct-lead { font-size: var(--cds-font-size-body); }
+.dct-rule { border: 0; border-top: 1px solid var(--color-border-line); margin: 0; }
+
+/* bản đồ dòng chảy */
+.dct-flow { display: flex; flex-direction: column; gap: var(--cds-gap-sm); align-items: stretch; }
+.dct-row { display: grid; gap: var(--cds-gap-sm); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dct-row.kenh { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dct-node { display: flex; flex-direction: column; gap: 4px; padding: var(--cds-pad-md); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); min-width: 0; text-decoration: none; color: inherit; position: relative; }
+a.dct-node:hover, a.dct-node:focus-visible { border-color: var(--color-fg-muted); outline: none; }
+.dct-node .ten { font-weight: var(--cds-font-weight-medium); }
+.dct-node .so { font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-heading); }
+.dct-node .dct-pill { white-space: normal; align-self: flex-start; text-align: left; }
+.dct-node[data-muc="vao"], .dct-node.muc-vao { border-left: 4px solid var(--color-ok); }
+.dct-node[data-muc="ra"], .dct-node.muc-ra { border-left: 4px solid var(--color-bad); }
+.dct-node[data-muc="canh_bao"], .dct-node.muc-canh_bao { border-left: 4px solid var(--color-warn); }
+.dct-node[data-muc="trung_tinh"], .dct-node.muc-trung_tinh { border-left: 4px solid var(--color-fg-muted); }
+.dct-node[data-muc="chua_ket_luan"], .dct-node.muc-chua_ket_luan { border-left: 4px dashed var(--color-fg-muted); }
+.dct-node[data-muc="chua_do"], .dct-node.muc-chua_do { border-left: 4px dotted var(--color-border-line); background: transparent; }
+.dct-pool { text-align: center; }
+.dct-arrow { display: flex; justify-content: center; color: var(--color-fg-muted); }
+.dct-arrow svg { width: 18px; height: 22px; }
+.dct-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.dct-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dct-legend i { width: 14px; height: 0; border-top-width: 4px; display: inline-block; }
+
+/* nhãn trạng thái */
+.dct-pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.dct-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--color-fg-muted); flex: none; }
+.dct-pill[data-muc="vao"]::before { background: var(--color-ok); }
+.dct-pill[data-muc="ra"]::before { background: var(--color-bad); }
+.dct-pill[data-muc="canh_bao"]::before { background: var(--color-warn); }
+.dct-pill[data-muc="chua_do"]::before { background: transparent; border: 1px dashed var(--color-fg-muted); }
+.dct-pill[data-tt="ok"]::before { background: var(--color-ok); }
+.dct-pill[data-tt="tre"]::before { background: var(--color-bad); }
+.dct-pill[data-tt="cho"]::before { background: var(--color-warn); }
+.dct-pill[data-tt="khong"]::before { background: transparent; border: 1px dashed var(--color-fg-muted); }
+
+/* mục lục */
+.dct-nav { display: flex; gap: var(--cds-gap-sm); overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.dct-nav a { flex: none; padding: 6px 12px; border: 1px solid var(--color-border-line); border-radius: 999px; color: inherit; text-decoration: none; font-size: var(--cds-font-size-caption); }
+.dct-nav a:hover, .dct-nav a:focus-visible { border-color: var(--color-fg-muted); outline: none; }
+
+/* thẻ kênh */
+.dct-kenh { display: flex; flex-direction: column; gap: var(--cds-gap-md); scroll-margin-top: 16px; }
+.dct-kenh-dau { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm) var(--cds-gap-md); }
+.dct-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-sm); }
+.dct-kpi { display: flex; flex-direction: column; gap: 2px; padding: var(--cds-pad-md); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); min-width: 0; }
+.dct-kpi .gt { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.dct-kpi .dv { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.dct-grid2 { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--cds-gap-lg); align-items: start; }
+.dct-doc { display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+.dct-doc ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+.dct-y li { color: var(--color-fg); }
+.dct-thieu { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.45; }
+.dct-chart { position: relative; min-height: 200px; width: 100%; min-width: 0; }
+.dct-chart.cao { min-height: 260px; }
+.dct-chart svg { display: block; width: 100%; overflow: visible; }
+.dct-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.dct-chart .grid line { stroke: var(--cds-chart-grid); }
+.dct-chart .axis path, .dct-chart .axis line { stroke: var(--cds-chart-axis); }
+.dct-chart .note { fill: var(--color-fg-muted); }
+.dct-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 10px; font-size: var(--cds-font-size-caption); color: var(--color-fg); white-space: nowrap; z-index: 2; }
+.dct-tip b { font-variant-numeric: tabular-nums; }
+.dct-chart-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.dct-key { display: inline-flex; align-items: center; gap: 6px; }
+.dct-key i { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+
+/* bảng */
+.dct-tbl { overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.dct-tbl table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.dct-tbl th, .dct-tbl td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.dct-tbl th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); white-space: nowrap; background: var(--color-panel); }
+.dct-tbl tr:last-child td { border-bottom: 0; }
+.dct-tbl .r { text-align: right; white-space: nowrap; }
+.dct-tbl td.wrap { min-width: 180px; }
+.dct-tbl a { color: inherit; }
+.dct-tools { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+.dct-input { font: inherit; font-size: var(--cds-font-size-caption); padding: 6px 10px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); min-width: 0; flex: 1 1 180px; max-width: 320px; }
+.dct-btn { font: inherit; font-size: var(--cds-font-size-caption); padding: 6px 12px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); color: var(--color-fg); cursor: pointer; }
+.dct-btn:hover, .dct-btn:focus-visible { border-color: var(--color-fg-muted); outline: none; }
+.dct-input:focus-visible, .dash-select:focus-visible { outline: 2px solid var(--color-fg-muted); outline-offset: 1px; }
+.dct-sub { display: flex; flex-direction: column; gap: var(--cds-gap-md); padding-top: var(--cds-gap-md); }
+.dct-chua { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-sm); }
+.dct-chua .dct-node { gap: var(--cds-gap-sm); }
+.dct details { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); }
+.dct summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.dct details[open] summary { margin-bottom: var(--cds-gap-sm); }
+.dct details h4 { margin: 14px 0 6px; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); }
+.dct details ul ul { margin-top: 4px; gap: 3px; }
+.dct details ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; max-width: 75ch; }
+
+/* hợp lưu: hai bảng 5 phiên × 10 hạng + cột tổng 5 phiên ở cuối; bấm mã xem lý do */
+.dct-hl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-lg); align-items: start; }
+.dct-hl-ve { --hl: var(--color-ok); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; padding: var(--cds-pad-md); border: 1px solid var(--color-border-line); border-top: 4px solid var(--hl); border-radius: var(--cds-radius); background: var(--color-panel); }
+.dct-hl-ve[data-ve="giam"] { --hl: var(--color-bad); }
+.dct-hl-dau { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px var(--cds-gap-md); }
+.dct-hl-ben { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.dct-hl-ben button { font: inherit; font-size: var(--cds-font-size-caption); padding: 1px 8px; border: 1px solid var(--color-border-line); border-radius: 999px; background: transparent; color: var(--color-fg); cursor: pointer; font-variant-numeric: tabular-nums; }
+.dct-hl-ben button:hover, .dct-hl-ben button:focus-visible { border-color: var(--hl); outline: none; }
+.dct-hl-luoi { min-height: 330px; min-width: 0; }
+.dct-hl-luoi table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 3px; font-variant-numeric: tabular-nums; }
+.dct-hl-luoi th { font-weight: 400; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 0 0 2px; text-align: center; line-height: 1.2; white-space: nowrap; overflow: hidden; }
+.dct-hl-luoi th small { display: block; font-size: 11px; }
+.dct-hl-luoi th.moi { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.dct-hl-luoi .hang { width: 22px; text-align: right; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: 0 2px 0 0; }
+.dct-hl-luoi td { padding: 0; }
+.dct-hl-ma { position: relative; display: block; width: 100%; font: inherit; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); letter-spacing: 0.02em; padding: 7px 0 6px; border: 0; border-radius: 6px; background: transparent; color: var(--color-fg); cursor: pointer; text-align: center; }
+.dct-hl-ma.muc-1 { background: color-mix(in srgb, var(--hl) 7%, transparent); }
+.dct-hl-ma.muc-2 { background: color-mix(in srgb, var(--hl) 18%, transparent); }
+.dct-hl-ma.muc-3 { background: color-mix(in srgb, var(--hl) 32%, transparent); }
+.dct-hl-ma:hover, .dct-hl-ma.tro { box-shadow: inset 0 0 0 1px var(--color-fg-muted); }
+.dct-hl-ma.cung { box-shadow: inset 0 0 0 1.5px var(--hl); }
+.dct-hl-ma.chon { box-shadow: inset 0 0 0 2.5px var(--color-fg); }
+.dct-hl-ma:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 1px; }
+.dct-hl-luoi th.tong { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); border-left: 2px solid var(--color-border-line); }
+.dct-hl-luoi td.tong { border-left: 2px solid var(--color-border-line); padding-left: 3px; }
+.dct-hl-ma small { display: block; font-size: 10px; font-weight: 400; color: var(--color-fg-muted); line-height: 1.1; }
+.dct-hl-ma.tong { padding: 3px 0 2px; }
+.dct-hl-ma.gui { outline: 2px solid var(--hl); outline-offset: -2px; }
+.dct-hl-tong { margin: 0; line-height: 1.45; }
+.dct-hl-ma.ds::after { content: ""; position: absolute; top: 2px; right: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--color-fg); }
+.dct-hl-the { display: flex; flex-direction: column; gap: var(--cds-gap-sm); padding-top: var(--cds-gap-sm); border-top: 1px solid var(--color-border-line); min-height: 120px; min-width: 0; }
+.dct-hl-the .dau { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--cds-gap-md); }
+.dct-hl-the .ma { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); line-height: 1.1; margin: 0; }
+.dct-hl-dai { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+.dct-hl-dai button { font: inherit; font-size: var(--cds-font-size-caption); padding: 3px 0; border: 1px solid var(--color-border-line); border-radius: 6px; background: transparent; color: var(--color-fg); cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.25; font-variant-numeric: tabular-nums; min-width: 0; }
+.dct-hl-dai button small { font-size: 11px; color: var(--color-fg-muted); }
+.dct-hl-dai button.co { background: color-mix(in srgb, var(--hl) 20%, transparent); border-color: transparent; }
+.dct-hl-dai button.chon { box-shadow: inset 0 0 0 2px var(--color-fg); }
+.dct-hl-dai button:disabled { cursor: default; color: var(--color-fg-muted); }
+.dct-hl-dai button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 1px; }
+.dct-hl-the ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 4px; line-height: 1.45; }
+.dct-hl-vs { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.dct-hl-vs p { margin: 0; line-height: 1.45; }
+.dct-hl-vs .tieu { font-weight: var(--cds-font-weight-medium); }
+.dct-hl-vs .dan { font-weight: var(--cds-font-weight-medium); margin-top: 2px; }
+.dct-hl-vs ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; }
+.dct-hl-vs li { padding-left: 2px; }
+.dct-hl-vs li::marker { font-weight: var(--cds-font-weight-medium); color: var(--hl); }
+.dct-hl-vs .cau b { font-weight: var(--cds-font-weight-medium); }
+.dct-hl-vs .mh { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.dct-hl-vs .phan { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.dct-hl-vs .ray { flex: 0 0 80px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--hl) 14%, transparent); overflow: hidden; }
+.dct-hl-vs .vach { display: block; height: 100%; border-radius: 3px; background: var(--hl); }
+.dct-hl-vs ol.nguoc li::marker { color: var(--color-fg-muted); }
+.dct-hl-vs ol.nguoc .ray { background: color-mix(in srgb, var(--color-fg-muted) 16%, transparent); }
+.dct-hl-vs ol.nguoc .vach { background: var(--color-fg-muted); }
+.dct-hl-tt { margin: 0; line-height: 1.45; }
+.dct-hl-canh { margin: 0; line-height: 1.45; padding-left: 8px; border-left: 3px solid var(--color-warn); }
+.dct-hl-kem { min-width: 0; }
+.dct-hl-kem summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); line-height: 1.4; }
+.dct-hl-vs .phan small, .dct-hl-vs .cuoi { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.dct-hl-so { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px var(--cds-gap-md); margin: 0; }
+.dct-hl-so div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.dct-hl-so dt { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.dct-hl-so dd { margin: 0; font-variant-numeric: tabular-nums; }
+.dct-hl .duong { color: var(--color-ok); }
+.dct-hl .am { color: var(--color-bad); }
+.dct-hl-chu { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.dct-hl-chu span { display: inline-flex; align-items: center; gap: 6px; }
+.dct-hl-chu i { width: 16px; height: 14px; border-radius: 4px; display: inline-block; }
+.dct-hl-chu i.m3 { background: color-mix(in srgb, var(--color-fg-muted) 45%, transparent); }
+.dct-hl-chu i.m2 { background: color-mix(in srgb, var(--color-fg-muted) 26%, transparent); }
+.dct-hl-chu i.m1 { background: color-mix(in srgb, var(--color-fg-muted) 11%, transparent); }
+.dct-hl-chu i.ds { width: 6px; height: 6px; border-radius: 50%; background: var(--color-fg); }
+.dct-hl-chu i.gui { background: transparent; outline: 2px solid var(--color-fg-muted); outline-offset: -2px; }
+
+/* đọc hành động mua bán (stock, 11/12/2026): thẻ nhịp đã chạy, thẻ đang gom / đang bán dần */
+.dct-dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-lg); align-items: start; }
+.dct-dl-ve { --hl: var(--color-ok); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; padding: var(--cds-pad-md); border: 1px solid var(--color-border-line); border-top: 4px solid var(--hl); border-radius: var(--cds-radius); background: var(--color-panel); }
+.dct-dl-ve[data-ve="giam"] { --hl: var(--color-bad); }
+.dct-dl-ve > .dau { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px var(--cds-gap-md); }
+.dct-dl-ds { display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-height: 60px; min-width: 0; }
+.dct-dl-the { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); min-width: 0; }
+.dct-dl-the.gui { box-shadow: inset 3px 0 0 var(--hl); }
+.dct-dl-the .dau { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.dct-dl-the .ma { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); line-height: 1.1; margin: 0; }
+.dct-dl-the .pct { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+.dct-dl-the .tag { font-size: 11px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--hl); color: var(--color-fg); white-space: nowrap; }
+.dct-dl-the p { margin: 0; line-height: 1.45; max-width: none; }
+.dct-dl-the .tieu { font-weight: var(--cds-font-weight-medium); }
+.dct-dl-phieu { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.dct-dl-phieu li { font-size: var(--cds-font-size-caption); padding: 1px 8px; border-radius: 999px; border: 1px solid var(--color-border-line); color: var(--color-fg-muted); white-space: nowrap; }
+.dct-dl-phieu li.mua { color: var(--color-fg); border-color: color-mix(in srgb, var(--color-ok) 55%, transparent); background: color-mix(in srgb, var(--color-ok) 12%, transparent); }
+.dct-dl-phieu li.ban { color: var(--color-fg); border-color: color-mix(in srgb, var(--color-bad) 55%, transparent); background: color-mix(in srgb, var(--color-bad) 12%, transparent); }
+.dct-dl-phieu li b { font-weight: var(--cds-font-weight-medium); }
+.dct-dl-canh { padding-left: 8px; border-left: 3px solid var(--color-warn); }
+.dct-dl-the details { padding: 6px 10px; }
+.dct-dl-the details[open] summary { margin-bottom: 6px; }
+.dct-dl-the summary { font-size: var(--cds-font-size-caption); }
+.dct-dl-the details ul { margin: 0 0 8px; padding-left: 1.1em; display: flex; flex-direction: column; gap: 4px; line-height: 1.45; }
+.dct-dl-the details li.phu { list-style: none; margin-left: -0.2em; color: var(--color-fg-muted); }
+.dct-dl-bang { overflow-x: auto; }
+.dct-dl-bang table { border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; width: 100%; }
+.dct-dl-bang th, .dct-dl-bang td { padding: 3px 5px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--color-border-line); }
+.dct-dl-bang th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); }
+.dct-dl-bang th:first-child, .dct-dl-bang td:first-child { text-align: left; }
+.dct-dl-bang tr.nhip td { background: color-mix(in srgb, var(--hl) 9%, transparent); }
+.dct-dl-bang td small { margin-left: 4px; font-size: 10px; color: var(--color-fg-muted); }
+.dct-dl .duong { color: var(--color-ok); }
+.dct-dl .am { color: var(--color-bad); }
+.dct-dl-nut { align-self: flex-start; }
+
+/* lợi suất Mỹ: nút chọn kỳ hạn, khung nến; biểu đồ nến */
+.dct-seg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.dct-seg .dct-cap { margin-right: 4px; }
+.dct-seg .dct-btn[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+.dct-chart.nen { min-height: 340px; }
+.dct-nen-dau { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-height: 2.8em; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.dct-nen-dau b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.dct-nen-dau b.len { color: var(--color-ok); }
+.dct-nen-dau b.xuong { color: var(--color-bad); }
+
+@container dct (max-width: 760px) {
+  .dct-grid2 { grid-template-columns: minmax(0, 1fr); }
+  .dct-hl { grid-template-columns: minmax(0, 1fr); }
+  .dct-dl { grid-template-columns: minmax(0, 1fr); }
+  .dct-row.kenh { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dct-chua { grid-template-columns: minmax(0, 1fr); }
+}
+@container dct (max-width: 460px) {
+  .dct-row { grid-template-columns: minmax(0, 1fr); }
+  .dct-row.kenh { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dct-hep-an { display: none; }
+  .dct-kpi .gt { font-size: var(--cds-font-size-heading); }
+  .dct-hl-so { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dct-hl-ve { padding: var(--cds-pad-md) 8px; }
+  .dct-chart.nen { min-height: 300px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dct-chart .vao { transition: opacity var(--cds-dur-slow) var(--cds-ease-out); }
+}
+</style>
+
+<div class="dct" lang="vi">
+
+  <header class="dct-head" id="dau-trang">
+    <h1>Dòng chảy tiền</h1>
+    <p class="dct-muted">Tiền trong nền kinh tế Việt Nam đang dồn vào kênh đầu tư nào. Mọi con số lấy từ trang của nơi phát hành, không qua báo; bấm vào số để xem nguồn.</p>
+    <p class="dct-lead" data-draw="tom-tat" data-source="tong_quan" data-field="muc">—</p>
+    <p class="dct-cap">Máy tự cập nhật trang lúc 07:15 (lợi suất Mỹ, OMO, liên ngân hàng), mỗi giờ từ 08:00 tới 17:00 (vàng, tỷ giá Vietcombank, USDT) và 17:40 (mọi số; số chốt của ngày). Lần lập gần nhất: <span data-draw="lap-luc" data-source="tong_quan" data-field="lap_luc" data-row="0">—</span>. <span data-draw="tam" data-source="chi_so" data-field="tam">—</span></p>
+  </header>
+
+  <section class="dct-flow" id="ban-do" aria-labelledby="ban-do-tieu-de">
+    <h2 id="ban-do-tieu-de">Bản đồ dòng chảy</h2>
+    <p class="dct-cap">Ba nguồn tiền đổ vào hệ thống ngân hàng, rồi từ đó sang các kênh. Viền màu là kết quả đọc hôm nay. Chỉ nói "tiền vào" khi có số đo lượng tiền, không dựa vào giá.</p>
+    <div class="dct-row">
+      <a class="dct-node" href="#kenh-nhnn" data-kenh="nhnn">
+        <span class="ten">Ngân hàng Nhà nước</span>
+        <span class="dct-pill" data-draw="nhan" data-kenh="nhnn" data-source="tong_quan" data-field="nhan" data-where="kenh=nhnn">—</span>
+        <span class="dct-cap">Qua đêm <b class="dct-num" data-draw="so" data-ma="nhnn.lnh.qua_dem" data-nd="2" data-source="chi_so" data-field="gia_tri" data-where="ma=nhnn.lnh.qua_dem">—</b>%/năm</span>
+      </a>
+      <div class="dct-node" data-muc="chua_do">
+        <span class="ten">Chính phủ, Bộ Tài chính</span>
+        <span class="dct-pill" data-muc="chua_do">chưa đo được</span>
+        <span class="dct-cap">Thu chi ngân sách chưa nối được trang gốc</span>
+      </div>
+      <a class="dct-node" href="#ust" data-muc="chua_do">
+        <span class="ten">Tiền ngoại vào, ra</span>
+        <span class="dct-pill" data-muc="chua_do">chưa đo được</span>
+        <span class="dct-cap">Cán cân thanh toán chỉ có theo quý</span>
+        <span class="dct-cap">Áp lực: lợi suất Mỹ 10 năm <b class="dct-num" data-draw="so" data-ma="ust.10n" data-nd="2" data-source="chi_so" data-field="gia_tri" data-where="ma=ust.10n">—</b>%</span>
+      </a>
+    </div>
+    <div class="dct-arrow" aria-hidden="true"><svg viewBox="0 0 18 22"><path d="M9 1v18M3 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
+    <div class="dct-node dct-pool" data-muc="chua_do">
+      <span class="ten">Hệ thống ngân hàng (tiền gửi, tín dụng, M2)</span>
+      <span class="dct-cap">Số tháng của NHNN mới tới 8/2026 và gãy chuỗi từ 10/2025, nên chưa đưa vào máy</span>
+    </div>
+    <div class="dct-arrow" aria-hidden="true"><svg viewBox="0 0 18 22"><path d="M9 1v18M3 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
+    <div class="dct-row kenh">
+      <a class="dct-node" href="#kenh-usd" data-kenh="usd">
+        <span class="ten">USD, chảy ra ngoài</span>
+        <span class="dct-pill" data-draw="nhan" data-kenh="usd" data-source="tong_quan" data-field="nhan" data-where="kenh=usd">—</span>
+        <span class="dct-cap">USDT cao hơn <b class="dct-num" data-draw="so" data-ma="usdt.chenh.pct" data-nd="2" data-source="chi_so" data-field="gia_tri" data-where="ma=usdt.chenh.pct">—</b>%</span>
+        <span class="dct-cap">Mỹ 10 năm <b class="dct-num" data-draw="so" data-ma="ust.10n" data-nd="2" data-source="chi_so" data-field="gia_tri" data-where="ma=ust.10n">—</b>%</span>
+      </a>
+      <a class="dct-node" href="#kenh-ck" data-kenh="ck">
+        <span class="ten">Chứng khoán</span>
+        <span class="dct-pill" data-draw="nhan" data-kenh="ck" data-source="tong_quan" data-field="nhan" data-where="kenh=ck">—</span>
+        <span class="dct-cap">Khớp HOSE <b class="dct-num" data-draw="so" data-ma="ck.hose.gt_khop" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=ck.hose.gt_khop">—</b> tỷ</span>
+      </a>
+      <a class="dct-node" href="#kenh-vang" data-kenh="vang">
+        <span class="ten">Vàng</span>
+        <span class="dct-pill" data-draw="nhan" data-kenh="vang" data-source="tong_quan" data-field="nhan" data-where="kenh=vang">—</span>
+        <span class="dct-cap">Chênh miếng <b class="dct-num" data-draw="so" data-ma="vang.chenh.mieng.pct" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=vang.chenh.mieng.pct">—</b>%</span>
+      </a>
+      <a class="dct-node" href="#kenh-bds" data-kenh="bds">
+        <span class="ten">Bất động sản Hà Nội</span>
+        <span class="dct-pill" data-draw="nhan" data-kenh="bds" data-source="tong_quan" data-field="nhan" data-where="kenh=bds">—</span>
+        <span class="dct-cap">Căn hộ <b class="dct-num" data-draw="so" data-ma="bds.hn.chung_cu.gia_m2_tv" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=bds.hn.chung_cu.gia_m2_tv">—</b> tr/m²</span>
+      </a>
+      <a class="dct-node" href="#kenh-tiet-kiem" data-kenh="tiet_kiem">
+        <span class="ten">Tiết kiệm</span>
+        <span class="dct-pill" data-draw="nhan" data-kenh="tiet_kiem" data-source="tong_quan" data-field="nhan" data-where="kenh=tiet_kiem">—</span>
+        <span class="dct-cap">12 tháng <b class="dct-num" data-draw="so" data-ma="ls.nn.12t" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=ls.nn.12t">—</b>%/năm</span>
+      </a>
+      <a class="dct-node" href="#kenh-khac" data-muc="chua_do">
+        <span class="ten">Trái phiếu</span>
+        <span class="dct-pill" data-muc="chua_do">chưa đo được</span>
+        <span class="dct-cap">Số của HNX cần đăng nhập</span>
+      </a>
+      <a class="dct-node" href="#kenh-khac" data-muc="chua_do">
+        <span class="ten">Tài sản mã hóa</span>
+        <span class="dct-pill" data-muc="chua_do">chưa đo được</span>
+        <span class="dct-cap">Sàn thí điểm chưa chạy</span>
+      </a>
+      <a class="dct-node" href="#nguon" data-muc="trung_tinh">
+        <span class="ten">Độ tươi nguồn</span>
+        <span class="dct-cap"><b class="dct-num" data-draw="dem-nguon" data-loai="dang_lay" data-source="do_tuoi" data-field="loai">—</b> nguồn máy đang lấy</span>
+        <span class="dct-cap"><b class="dct-num" data-draw="dem-tre" data-source="do_tuoi" data-field="trang_thai">—</b> nguồn đang trễ</span>
+      </a>
+    </div>
+    <div class="dct-legend" aria-label="Chú giải màu">
+      <span><i style="border-top: 4px solid var(--color-ok)"></i>tiền vào</span>
+      <span><i style="border-top: 4px solid var(--color-bad)"></i>tiền ra</span>
+      <span><i style="border-top: 4px solid var(--color-warn)"></i>áp lực cao</span>
+      <span><i style="border-top: 4px solid var(--color-fg-muted)"></i>bình thường</span>
+      <span><i style="border-top: 4px dashed var(--color-fg-muted)"></i>chưa kết luận</span>
+      <span><i style="border-top: 4px dotted var(--color-fg-muted)"></i>chưa đo được</span>
+    </div>
+  </section>
+
+  <nav class="dct-nav" aria-label="Các kênh">
+    <a href="#kenh-nhnn">Ngân hàng Nhà nước</a>
+    <a href="#kenh-usd">USD</a>
+    <a href="#ust">Lợi suất Mỹ</a>
+    <a href="#kenh-ck">Chứng khoán</a>
+    <a href="#hop-luu">Hợp lưu</a>
+    <a href="#doc-lenh">Đọc mua bán</a>
+    <a href="#kenh-vang">Vàng</a>
+    <a href="#kenh-bds">Bất động sản</a>
+    <a href="#dat-dau-gia">Đất đấu giá</a>
+    <a href="#kenh-tiet-kiem">Tiết kiệm</a>
+    <a href="#kenh-khac">Chưa đo được</a>
+    <a href="#nguon">Nguồn</a>
+  </nav>
+
+  <hr class="dct-rule">
+
+  <!-- NGÂN HÀNG NHÀ NƯỚC -->
+  <section class="dct-kenh" id="kenh-nhnn">
+    <div class="dct-kenh-dau">
+      <h2>Ngân hàng Nhà nước</h2>
+      <span class="dct-pill" data-draw="nhan" data-kenh="nhnn" data-source="tong_quan" data-field="nhan" data-where="kenh=nhnn">—</span>
+      <span class="dct-cap">Động lực, không phải một kênh đầu tư</span>
+    </div>
+    <div class="dct-kpis">
+      <div class="dct-kpi"><span class="dct-cap">Bơm qua thị trường mở, phiên gần nhất</span><span class="gt dash-skeleton" data-draw="so" data-ma="nhnn.omo.bom" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=nhnn.omo.bom"></span><span class="dv">tỷ đồng · <span data-draw="ky" data-ma="nhnn.omo.bom" data-source="chi_so" data-field="ky" data-where="ma=nhnn.omo.bom">—</span></span></div>
+      <div class="dct-kpi"><span class="dct-cap">Hút qua tín phiếu, phiên gần nhất</span><span class="gt dash-skeleton" data-draw="so" data-ma="nhnn.omo.hut" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=nhnn.omo.hut"></span><span class="dv">tỷ đồng · <span data-draw="ky" data-ma="nhnn.omo.hut" data-source="chi_so" data-field="ky" data-where="ma=nhnn.omo.hut">—</span></span></div>
+      <div class="dct-kpi"><span class="dct-cap">Khoản cũ đáo hạn (tiền về NHNN)</span><span class="gt dash-skeleton" data-draw="so" data-ma="nhnn.omo.dao_han" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=nhnn.omo.dao_han"></span><span class="dv">tỷ đồng · <span data-draw="ky" data-ma="nhnn.omo.dao_han" data-source="chi_so" data-field="ky" data-where="ma=nhnn.omo.dao_han">—</span></span></div>
+      <div class="dct-kpi"><span class="dct-cap">Bơm ròng (bơm trừ hút trừ đáo hạn)</span><span class="gt dash-skeleton" data-draw="so" data-ma="nhnn.omo.rong" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=nhnn.omo.rong"></span><span class="dv">tỷ đồng · <span data-draw="ky" data-ma="nhnn.omo.rong" data-source="chi_so" data-field="ky" data-where="ma=nhnn.omo.rong">—</span></span></div>
+      <div class="dct-kpi"><span class="dct-cap">Lãi suất liên ngân hàng qua đêm</span><span class="gt dash-skeleton" data-draw="so" data-ma="nhnn.lnh.qua_dem" data-nd="2" data-source="chi_so" data-field="gia_tri" data-where="ma=nhnn.lnh.qua_dem"></span><span class="dv">%/năm · <span data-draw="ky" data-ma="nhnn.lnh.qua_dem" data-source="chi_so" data-field="ky" data-where="ma=nhnn.lnh.qua_dem">—</span></span></div>
+      <div class="dct-kpi"><span class="dct-cap">Doanh số qua đêm</span><span class="gt dash-skeleton" data-draw="so" data-ma="nhnn.lnh.qua_dem.ds" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=nhnn.lnh.qua_dem.ds"></span><span class="dv">tỷ đồng · <span data-draw="ky" data-ma="nhnn.lnh.qua_dem.ds" data-source="chi_so" data-field="ky" data-where="ma=nhnn.lnh.qua_dem.ds">—</span></span></div>
+    </div>
+    <div class="dct-grid2">
+      <div class="dct-doc">
+        <h3 id="bd-omo">NHNN bơm qua thị trường mở từng phiên</h3>
+        <div class="dct-chart" data-draw="bieu-do" data-kieu="cot" data-source="chuoi" data-series='[{"ma":"nhnn.omo.bom","ten":"Bơm (mua kỳ hạn)"}]' data-dv="tỷ đồng" data-nd="0" aria-labelledby="bd-omo"></div>
+        <h3 id="bd-omo-rong">Bơm ròng từng phiên (âm: tiền về NHNN nhiều hơn tiền bơm ra)</h3>
+        <div class="dct-chart" data-draw="bieu-do" data-kieu="cot" data-source="chuoi" data-series='[{"ma":"nhnn.omo.rong","ten":"Bơm ròng"}]' data-dv="tỷ đồng" data-nd="0" aria-labelledby="bd-omo-rong"></div>
+        <p class="dct-cap">Bơm ròng = bơm mới trừ hút qua tín phiếu trừ khoản cho vay cũ đáo hạn. Từ 28/04/2026 NHNN không phát hành tín phiếu (hút bằng 0), nên tiền chỉ về lại NHNN khi khoản cũ đáo hạn. Biểu đồ chỉ có phiên đo được: phiên nào có khoản của một phiên thiếu bản tin đến hạn thì không biết đáo hạn bao nhiêu, nên để trống.</p>
+        <h3 id="bd-lnh">Lãi suất liên ngân hàng qua đêm</h3>
+        <div class="dct-chart" data-draw="bieu-do" data-kieu="duong" data-source="chuoi" data-series='[{"ma":"nhnn.lnh.qua_dem","ten":"Qua đêm"}]' data-dv="%/năm" data-nd="2" aria-labelledby="bd-lnh"></div>
+      </div>
+      <div class="dct-doc">
+        <h3>Đọc thế nào</h3>
+        <ul class="dct-y" data-draw="y" data-kenh="nhnn" data-source="tong_quan" data-field="y" data-where="kenh=nhnn"></ul>
+        <h3>Số máy đang dùng</h3>
+        <ul data-draw="so-lieu" data-kenh="nhnn" data-source="tong_quan" data-field="so_lieu" data-where="kenh=nhnn"></ul>
+        <p class="dct-thieu" data-draw="thieu" data-kenh="nhnn" data-source="tong_quan" data-field="thieu" data-where="kenh=nhnn">—</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="dct-rule">
+
+  <!-- USD -->
+  <section class="dct-kenh" id="kenh-usd">
+    <div class="dct-kenh-dau">
+      <h2>USD và tiền chảy ra ngoài</h2>
+      <span class="dct-pill" data-draw="nhan" data-kenh="usd" data-source="tong_quan" data-field="nhan" data-where="kenh=usd">—</span>
+    </div>
+    <div class="dct-kpis">
+      <div class="dct-kpi"><span class="dct-cap">USD bán ra Vietcombank</span><span class="gt dash-skeleton" data-draw="so" data-ma="tygia.vcb.ban" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=tygia.vcb.ban"></span><span class="dv">đồng · <span data-draw="ky" data-ma="tygia.vcb.ban" data-source="chi_so" data-field="ky" data-where="ma=tygia.vcb.ban">—</span></span></div>
+      <div class="dct-kpi"><span class="dct-cap">Tỷ giá trung tâm NHNN</span><span class="gt dash-skeleton" data-draw="so" data-ma="tygia.sbv.trung_tam" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=tygia.sbv.trung_tam"></span><span class="dv">đồng; trần ±5%</span></div>
+      <div class="dct-kpi"><span class="dct-cap">Còn bao xa tới trần</span><span class="gt dash-skeleton" data-draw="so" data-ma="tygia.du_dia_tran.pct" data-nd="2" data-source="chi_so" data-field="gia_tri" data-where="ma=tygia.du_dia_tran.pct"></span><span class="dv">%</span></div>
+      <div class="dct-kpi"><span class="dct-cap">USDT P2P so với giá bán Vietcombank</span><span class="gt dash-skeleton" data-draw="so" data-ma="usdt.chenh.pct" data-nd="2" data-source="chi_so" data-field="gia_tri" data-where="ma=usdt.chenh.pct"></span><span class="dv">% · giá mua <span data-draw="so" data-ma="usdt.p2p.mua" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=usdt.p2p.mua">—</span> đ · <span data-draw="ky" data-ma="usdt.chenh.pct" data-source="chi_so" data-field="ky" data-where="ma=usdt.chenh.pct">—</span></span></div>
+    </div>
+    <div class="dct-grid2">
+      <div class="dct-doc">
+        <h3 id="bd-usd">USD bán ra Vietcombank theo ngày</h3>
+        <div class="dct-chart" data-draw="bieu-do" data-kieu="duong" data-source="chuoi" data-series='[{"ma":"tygia.vcb.ban","ten":"Vietcombank bán"},{"ma":"usdt.p2p.mua","ten":"USDT P2P mua"}]' data-dv="đồng" data-nd="0" aria-labelledby="bd-usd"></div>
+      </div>
+      <div class="dct-doc">
+        <h3>Đọc thế nào</h3>
+        <ul class="dct-y" data-draw="y" data-kenh="usd" data-source="tong_quan" data-field="y" data-where="kenh=usd"></ul>
+        <h3>Số máy đang dùng</h3>
+        <ul data-draw="so-lieu" data-kenh="usd" data-source="tong_quan" data-field="so_lieu" data-where="kenh=usd"></ul>
+        <p class="dct-thieu" data-draw="thieu" data-kenh="usd" data-source="tong_quan" data-field="thieu" data-where="kenh=usd">—</p>
+      </div>
+    </div>
+
+    <div class="dct-sub" id="ust">
+      <h3>Lợi suất trái phiếu chính phủ Mỹ</h3>
+      <p class="dct-cap">Lợi suất Mỹ lên thì giữ tài sản bằng USD có lời hơn: tiền ngoại có thêm lý do rút khỏi các thị trường mới nổi như Việt Nam, tỷ giá chịu thêm sức ép. Đây là áp lực, không phải lượng tiền đã rút. Số chính thức của Bộ Tài chính Mỹ; số của một ngày (giờ Mỹ) có vào sáng hôm sau giờ Việt Nam.</p>
+      <div class="dct-kpis">
+        <div class="dct-kpi"><span class="dct-cap">Kỳ hạn 10 năm</span><span class="gt dash-skeleton" data-draw="so" data-ma="ust.10n" data-nd="2" data-source="chi_so" data-field="gia_tri" data-where="ma=ust.10n"></span><span class="dv">%/năm · <span data-draw="ky" data-ma="ust.10n" data-source="chi_so" data-field="ky" data-where="ma=ust.10n">—</span></span><span class="dv" data-draw="doi-5" data-ma="ust.10n" data-he="100" data-source="chi_so" data-field="gia_tri_truoc_5" data-where="ma=ust.10n">—</span></div>
+        <div class="dct-kpi"><span class="dct-cap">Kỳ hạn 2 năm</span><span class="gt dash-skeleton" data-draw="so" data-ma="ust.2n" data-nd="2" data-source="chi_so" data-field="gia_tri" data-where="ma=ust.2n"></span><span class="dv">%/năm</span><span class="dv" data-draw="doi-5" data-ma="ust.2n" data-he="100" data-source="chi_so" data-field="gia_tri_truoc_5" data-where="ma=ust.2n">—</span></div>
+        <div class="dct-kpi"><span class="dct-cap">Kỳ hạn 3 tháng</span><span class="gt dash-skeleton" data-draw="so" data-ma="ust.3t" data-nd="2" data-source="chi_so" data-field="gia_tri" data-where="ma=ust.3t"></span><span class="dv">%/năm</span><span class="dv" data-draw="doi-5" data-ma="ust.3t" data-he="100" data-source="chi_so" data-field="gia_tri_truoc_5" data-where="ma=ust.3t">—</span></div>
+        <div class="dct-kpi"><span class="dct-cap">10 năm trừ 2 năm</span><span class="gt dash-skeleton" data-draw="so" data-ma="ust.2s10s" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=ust.2s10s"></span><span class="dv">điểm cơ bản; âm là đường cong đảo ngược</span><span class="dv" data-draw="doi-5" data-ma="ust.2s10s" data-he="1" data-source="chi_so" data-field="gia_tri_truoc_5" data-where="ma=ust.2s10s">—</span></div>
+      </div>
+      <div class="dct-tools">
+        <div class="dct-seg" role="group" aria-label="Kỳ hạn">
+          <span class="dct-cap">Kỳ hạn</span>
+          <button class="dct-btn" type="button" data-ust-ma="ust.10n" aria-pressed="true">10 năm</button>
+          <button class="dct-btn" type="button" data-ust-ma="ust.2n" aria-pressed="false">2 năm</button>
+          <button class="dct-btn" type="button" data-ust-ma="ust.30n" aria-pressed="false">30 năm</button>
+          <button class="dct-btn" type="button" data-ust-ma="ust.3t" aria-pressed="false">3 tháng</button>
+        </div>
+        <div class="dct-seg" role="group" aria-label="Khung nến">
+          <span class="dct-cap">Nến</span>
+          <button class="dct-btn" type="button" data-ust-khung="tuan" aria-pressed="true">Tuần</button>
+          <button class="dct-btn" type="button" data-ust-khung="ngay" aria-pressed="false">Ngày</button>
+        </div>
+      </div>
+      <div class="dct-chart nen" data-draw="nen-ust" data-source="chuoi"></div>
+      <p class="dct-cap">Bộ Tài chính Mỹ chỉ công bố số chốt cuối ngày, nên nến dựng từ số chốt, không phải giá khớp trong phiên. Nến tuần: mở là số chốt tuần trước; cao, thấp là số chốt cao nhất, thấp nhất trong tuần (tính cả giá mở); đóng là số chốt cuối tuần. Nến ngày: mở là số chốt phiên trước, đóng là số chốt phiên đó, nên không có râu. Xanh là lợi suất lên, đỏ là xuống. Rê chuột hoặc chạm vào nến để xem số. 1 điểm cơ bản = 0,01 điểm phần trăm.</p>
+      <h3 id="bd-2s10s">Độ dốc: 10 năm trừ 2 năm</h3>
+      <div class="dct-chart" data-draw="bieu-do" data-kieu="duong" data-nhan-x="thang" data-source="chuoi" data-series='[{"ma":"ust.2s10s","ten":"10 năm trừ 2 năm"}]' data-dv="điểm cơ bản" data-nd="0" aria-labelledby="bd-2s10s"></div>
+      <p class="dct-cap">Dưới 0 là đường cong đảo ngược: lợi suất 2 năm cao hơn 10 năm.</p>
+    </div>
+  </section>
+
+  <hr class="dct-rule">
+
+  <!-- CHỨNG KHOÁN -->
+  <section class="dct-kenh" id="kenh-ck">
+    <div class="dct-kenh-dau">
+      <h2>Chứng khoán</h2>
+      <span class="dct-pill" data-draw="nhan" data-kenh="ck" data-source="tong_quan" data-field="nhan" data-where="kenh=ck">—</span>
+    </div>
+    <div class="dct-kpis">
+      <div class="dct-kpi"><span class="dct-cap">Giá trị khớp lệnh cổ phiếu HOSE</span><span class="gt dash-skeleton" data-draw="so" data-ma="ck.hose.gt_khop" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=ck.hose.gt_khop"></span><span class="dv">tỷ đồng · phiên <span data-draw="ky" data-ma="ck.hose.gt_khop" data-source="chi_so" data-field="ky" data-where="ma=ck.hose.gt_khop">—</span></span></div>
+      <div class="dct-kpi"><span class="dct-cap">Thỏa thuận cổ phiếu HOSE</span><span class="gt dash-skeleton" data-draw="so" data-ma="ck.hose.gt_thoa_thuan" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=ck.hose.gt_thoa_thuan"></span><span class="dv">tỷ đồng · phiên <span data-draw="ky" data-ma="ck.hose.gt_thoa_thuan" data-source="chi_so" data-field="ky" data-where="ma=ck.hose.gt_thoa_thuan">—</span></span></div>
+      <div class="dct-kpi"><span class="dct-cap">Tổng cổ phiếu (khớp + thỏa thuận)</span><span class="gt dash-skeleton" data-draw="so" data-ma="ck.hose.gt_tong" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=ck.hose.gt_tong"></span><span class="dv">tỷ đồng · phiên <span data-draw="ky" data-ma="ck.hose.gt_tong" data-source="chi_so" data-field="ky" data-where="ma=ck.hose.gt_tong">—</span></span></div>
+      <div class="dct-kpi"><span class="dct-cap">Khối lượng khớp</span><span class="gt dash-skeleton" data-draw="so" data-ma="ck.hose.kl_khop" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=ck.hose.kl_khop"></span><span class="dv">triệu cổ phiếu</span></div>
+      <div class="dct-kpi"><span class="dct-cap">VN-Index đóng cửa</span><span class="gt dash-skeleton" data-draw="so" data-ma="ck.vnindex" data-nd="2" data-source="chi_so" data-field="gia_tri" data-where="ma=ck.vnindex"></span><span class="dv">điểm · <span data-draw="ky" data-ma="ck.vnindex" data-source="chi_so" data-field="ky" data-where="ma=ck.vnindex">—</span></span></div>
+    </div>
+    <div class="dct-grid2">
+      <div class="dct-doc">
+        <h3 id="bd-hose">Giá trị giao dịch cổ phiếu HOSE từng phiên: khớp lệnh và thỏa thuận</h3>
+        <div class="dct-chart cao" data-draw="bieu-do" data-kieu="cot" data-chong="1" data-tb="20" data-source="chuoi" data-series='[{"ma":"ck.hose.gt_khop","ten":"Khớp lệnh"},{"ma":"ck.hose.gt_thoa_thuan","ten":"Thỏa thuận","mau":"color-mix(in srgb, var(--color-fg-muted) 45%, transparent)"}]' data-dv="tỷ đồng" data-nd="0" aria-labelledby="bd-hose"></div>
+        <p class="dct-cap">Phần đậm là khớp lệnh, phần nhạt chồng lên là thỏa thuận (số thỏa thuận có từ 20/04/2026); đường mảnh là trung bình 20 phiên của khớp lệnh. Đây là tiền QUAY (cùng một đồng mua bán nhiều lần), không phải tiền mới.</p>
+        <p class="dct-cap">Vì sao app chứng khoán hiện số lớn hơn: bảng giá hiện tổng toàn sàn, gồm cả thỏa thuận và ETF, chứng chỉ quỹ, chứng quyền. Ví dụ phiên 03/12/2026: khớp lệnh cổ phiếu 9.737 tỷ, cộng thỏa thuận 3.120 tỷ là 12.857 tỷ, cộng ETF, chứng chỉ quỹ, chứng quyền là 12.936 tỷ (số của HOSE). Máy đọc kênh bằng khớp lệnh, vì một lô thỏa thuận lớn làm số tổng nhảy mà không phải tiền của số đông nhà đầu tư (phiên 25/11/2026: thỏa thuận 7.643 tỷ).</p>
+      </div>
+      <div class="dct-doc">
+        <h3>Đọc thế nào</h3>
+        <ul class="dct-y" data-draw="y" data-kenh="ck" data-source="tong_quan" data-field="y" data-where="kenh=ck"></ul>
+        <h3>Số máy đang dùng</h3>
+        <ul data-draw="so-lieu" data-kenh="ck" data-source="tong_quan" data-field="so_lieu" data-where="kenh=ck"></ul>
+        <p class="dct-thieu" data-draw="thieu" data-kenh="ck" data-source="tong_quan" data-field="thieu" data-where="kenh=ck">—</p>
+      </div>
+    </div>
+
+    <div class="dct-sub" id="hop-luu">
+      <h3>Hợp lưu: mã nghiêng tăng, nghiêng giảm, 5 phiên gần nhất và tổng 5 phiên</h3>
+      <p class="dct-cap">Thứ hạng của mô hình bên dự án stock (tờ hợp lưu). Đây là kết quả mô hình, không phải số của nơi phát hành và không phải lệnh mua bán. Phiên mới nhất: <span data-draw="hl-phien" data-source="hop_luu" data-field="phien" data-row="0">—</span>.</p>
+      <p class="dct-cap">Mỗi cột là một phiên, phiên mới nhất bên trái; hàng 1 tới 10 là thứ hạng. Cột cuối cùng là tổng 5 phiên: hạng 1 được 10 điểm … hạng 10 được 1 điểm, cộng 5 phiên. 3 mã đầu cột tổng (viền đậm) là 3 mã tờ hợp lưu gửi Telegram. Ô càng đậm là mã càng có mặt nhiều phiên. Bấm vào mã để xem lý do.</p>
+      <div class="dct-hl">
+        <div class="dct-hl-ve" data-ve="tang">
+          <div class="dct-hl-dau">
+            <h3>Nghiêng tăng</h3>
+            <div class="dct-hl-ben dct-cap" data-draw="hl-ben" data-ve="tang" data-source="hop_luu" data-field="ma">—</div>
+          </div>
+          <div class="dct-hl-luoi dash-skeleton" data-draw="hl-luoi" data-ve="tang" data-source="hop_luu"></div>
+          <div class="dct-hl-the" data-draw="hl-chi-tiet" data-ve="tang" data-source="hop_luu" aria-live="polite"></div>
+          <div class="dct-hl-kem" data-draw="hl-doc-kem" data-ve="tang" data-source="hop_luu_to"></div>
+        </div>
+        <div class="dct-hl-ve" data-ve="giam">
+          <div class="dct-hl-dau">
+            <h3>Nghiêng giảm</h3>
+            <div class="dct-hl-ben dct-cap" data-draw="hl-ben" data-ve="giam" data-source="hop_luu" data-field="ma">—</div>
+          </div>
+          <div class="dct-hl-luoi dash-skeleton" data-draw="hl-luoi" data-ve="giam" data-source="hop_luu"></div>
+          <div class="dct-hl-the" data-draw="hl-chi-tiet" data-ve="giam" data-source="hop_luu" aria-live="polite"></div>
+          <div class="dct-hl-kem" data-draw="hl-doc-kem" data-ve="giam" data-source="hop_luu_to"></div>
+        </div>
+      </div>
+      <div class="dct-hl-chu" aria-label="Chú giải bảng hợp lưu">
+        <span><i class="m3"></i>có mặt 4–5 phiên</span>
+        <span><i class="m2"></i>2–3 phiên</span>
+        <span><i class="m1"></i>1 phiên</span>
+        <span><i class="gui"></i>3 mã đầu cột tổng: tờ hợp lưu gửi Telegram</span>
+        <span><i class="ds"></i>nằm trong danh sách 3 mã cũ phiên đó (không còn gửi Telegram)</span>
+      </div>
+      <details id="hop-luu-cach-doc">
+        <summary>Stock chọn mã thế nào (đọc trước khi dùng bảng)</summary>
+        <h4>Số đến từ đâu</h4>
+        <ul>
+          <li>Dự án stock tính bảng này lúc 16:35 mỗi phiên, sau khi gửi tờ hợp lưu qua Telegram; máy này đọc lại lúc 17:40. Bảng hiện 5 phiên gần nhất. Mỗi cột là thứ hạng của chính phiên đó; cột cuối là tổng 5 phiên.</li>
+          <li>Giá lấy từ VCI, tin lấy từ công bố thông tin của HOSE, khối ngoại lấy từ VNDirect. Đây là kết quả mô hình, không phải số của nơi phát hành.</li>
+        </ul>
+        <h4>Rổ cổ phiếu</h4>
+        <ul>
+          <li>Rổ rộng: mã có ít nhất 260 phiên lịch sử và giá trị giao dịch trung vị 20 phiên từ 1 tỷ đồng (khoảng 230 mã).</li>
+          <li>Rổ danh sách: phần của rổ rộng có giá trị giao dịch trung vị 20 phiên từ 20 tỷ đồng (khoảng 86 mã). Bảng chỉ xếp mã trong rổ này.</li>
+          <li>Mỗi phiên, mỗi đặc trưng được đổi thành thứ hạng giữa các mã trong rổ. Mô hình so một mã với các mã khác cùng phiên, không so với chính nó ngày trước. Vì vậy "giá −8,6% so EMA50" có thể là mức thấp hơn 79% số mã khi cả thị trường đang giảm.</li>
+        </ul>
+        <h4>Vế nghiêng tăng</h4>
+        <ul>
+          <li>Mô hình hồi quy Ridge, học lại sau mỗi 20 phiên và chỉ học từ dữ liệu đã có tới lúc đó.</li>
+          <li>Nhãn học: +1 nếu mã lọt nhóm 10% tăng mạnh nhất rổ, tính từ giá mở cửa phiên sau tới giá đóng cửa 20 phiên sau; −1 nếu lọt nhóm 10% yếu nhất; 0 với các mã còn lại.</li>
+          <li>35 đặc trưng, xếp hạng trong rổ danh sách:
+            <ul>
+              <li>giá và đà tăng: 1 phiên, 5 phiên, 1, 3 và 6 tháng; giá so với EMA20, EMA50, MA200, đỉnh và đáy 52 tuần, đỉnh 60 phiên trước; số phiên tăng từ 6,5% trong 20 phiên; độ lệch phân phối lợi suất 60 phiên;</li>
+              <li>khối lượng: OBV, khối lượng phiên so với bình quân, giá trị giao dịch 20 phiên so với 60 phiên;</li>
+              <li>biên độ và biến động: biên độ so với mức thường của chính mã, biên độ ngày trung bình 20 phiên, biến động ngày 60 phiên, biên độ nền giá 60 phiên;</li>
+              <li>diễn biến trong phiên: vị trí giá đóng cửa (phiên vừa rồi và trung bình 20 phiên), giá đóng cửa so với giá bình quân phiên, số phiên mở cửa cao hơn từ 2%, và một số đo hành vi lệnh khác;</li>
+              <li>khối ngoại: mua ròng 5 và 20 phiên, khối ngoại đổi hướng, room ngoại còn lại;</li>
+              <li>tin: số công bố quan trọng, số tin tốt, phản ứng giá ở tin gần nhất trong 20 phiên;</li>
+              <li>ngành: tỷ lệ mã cùng ngành đang trên EMA20.</li>
+            </ul>
+          </li>
+          <li>Điểm của một mã là tổng của từng đặc trưng nhân hệ số. Hệ số dương nghĩa là mô hình cộng điểm cho mức cao, hệ số âm nghĩa là cộng điểm cho mức thấp.</li>
+          <li>Mã có tin xấu còn hiệu lực không được xếp ở vế này.</li>
+          <li>Cấu hình hiện tại được stock duyệt ép ngày 23/10/2026 dù chưa qua ngưỡng kiểm nhiều phép thử (t 2,98, ngưỡng 3,37). Lưới an toàn của stock: chạy song song cấu hình cũ, chấm thật trên cùng rổ, và tự quay về cấu hình cũ nếu cấu hình mới thua sau ít nhất 80 phiên.</li>
+        </ul>
+        <h4>Vế nghiêng giảm</h4>
+        <ul>
+          <li>Ba mô hình dự báo mức tăng giá 3, 20 và 40 phiên tới, dùng 14 đặc trưng gốc xếp hạng trong rổ rộng.</li>
+          <li>Điểm yếu bằng 1 trừ trung bình thứ hạng của ba dự báo.</li>
+          <li>Mã có tin xấu còn hiệu lực được cộng 10 điểm, nên luôn đứng trước mọi mã khác. Vì vậy top 10 vế giảm thường phần lớn là mã vừa có tin xấu.</li>
+        </ul>
+        <h4>Tin xấu</h4>
+        <ul>
+          <li>Tin xấu là tin quan trọng (mức ưu tiên từ 2 trong công bố của HOSE, trừ tin thủ tục như cổ tức hay chốt quyền) mà giá phiên đầu biết tin kém rổ từ 2% trở lên.</li>
+          <li>Tin xấu có hiệu lực 20 phiên kể từ phiên biết tin.</li>
+          <li>Máy chỉ có tin của HOSE. Mã sàn khác có tin xấu thì máy không thấy.</li>
+          <li>Từ 04/12/2026 stock không còn tính tin thủ tục là tin xấu: chốt quyền, công văn về tài liệu báo cáo kết quả phát hành, trái phiếu và chứng quyền, thay đổi đăng ký niêm yết. Trước đó tin ngày đăng ký cuối cùng trả lãi trái phiếu của HDC bị tính là tin xấu.</li>
+          <li>Tin ngày đăng ký cuối cùng họp đại hội cổ đông vẫn tính là tin, vì stock đo được giá sau loại tin này vẫn yếu hơn rổ.</li>
+        </ul>
+        <h4>Cột tổng 5 phiên (cột cuối)</h4>
+        <ul>
+          <li>Mỗi phiên lấy top 10 của chính phiên đó. Hạng 1 được 10 điểm, hạng 2 được 9 điểm … hạng 10 được 1 điểm. Cộng điểm 5 phiên, tối đa 50 điểm.</li>
+          <li>Bằng điểm thì mã có mặt nhiều phiên hơn đứng trước, rồi tới mã có mặt ở phiên gần hơn.</li>
+          <li>Chỉ giữ mã còn đủ điều kiện ở phiên mới nhất. Ở vế tăng, mã vừa có tin xấu bị loại dù điểm cao.</li>
+          <li>Từ 04/12/2026, 3 mã đầu mỗi vế (viền đậm) là 3 mã tờ hợp lưu gửi Telegram, thay cho danh sách 3 mã cũ. Lịch sử của cách chọn này nằm ở phần "Đọc kèm" mỗi vế, do stock đo lại mỗi tuần.</li>
+        </ul>
+        <h4>Danh sách 3 mã cũ (chấm nhỏ ở góc ô)</h4>
+        <ul>
+          <li>Từ 04/12/2026 danh sách này không còn gửi Telegram. Stock vẫn tính và chấm lại song song để so với cột tổng.</li>
+          <li>Mỗi vế có một danh sách 3 mã. Khi có chỗ trống, mã điểm cao nhất được vào.</li>
+          <li>Mã đã vào được giữ chừng nào còn trong 20% đầu rổ (ví dụ top 15 trong 78 mã) và còn đủ điều kiện. Vì vậy hạng 1 hôm nay có thể chưa vào danh sách.</li>
+          <li>Giá vào là giá mở cửa của phiên sau phiên chọn.</li>
+          <li>Mã vế tăng đang giữ mà giá xuống dưới EMA50 thì stock báo "đừng mua thêm". Đó không phải tín hiệu bán: bán theo dấu đó lịch sử làm kết quả kém đi.</li>
+        </ul>
+        <h4>Khi bấm một mã</h4>
+        <ul>
+          <li>Thẻ mã hiện ba đặc trưng góp nhiều điểm nhất. Mỗi đặc trưng kèm giá trị thật, vị trí của mã trong rổ, chiều mô hình đang cộng điểm và phần điểm đặc trưng đó chiếm.</li>
+          <li>Thẻ hiện thêm hai điều kéo ngược lại, vì điểm của mã là tổng của cả hai chiều.</li>
+          <li>Chiều cao hay thấp là điều mô hình học được tới phiên đó. Mô hình học lại sau mỗi 20 phiên, nên chiều này có thể đổi.</li>
+        </ul>
+        <h4>Đọc kết quả thế nào</h4>
+        <ul>
+          <li>Kết quả lịch sử chỉ đo cho danh sách 3 mã; stock đo lại mỗi tuần (xem "Đọc kèm" ở mỗi vế). Top 10 chưa được đo: đọc như danh sách để quan sát, không phải danh sách mua.</li>
+          <li>Mua đúng top 3 điểm mỗi ngày thì đổi mã liên tục và thua VN-Index sau phí.</li>
+          <li>Khi dòng tiền thị trường ở mức thấp, danh sách tăng lịch sử không hơn mua cả rổ.</li>
+          <li>Cấu hình này là cách tốt nhất trong khoảng 30 cách stock đã thử trên cùng dữ liệu, nên chạy thật thường kém hơn số đo.</li>
+          <li>Bảng này không dùng để đọc kênh chứng khoán ở trên: đây là thứ hạng mô hình, không phải số đo lượng tiền. Không phải lời khuyên đầu tư.</li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="dct-sub" id="doc-lenh">
+      <h3>Đọc hành động mua bán: nhịp đã chạy, đang gom, đang bán dần</h3>
+      <p class="dct-cap" data-draw="dl-dau" data-source="doc_lenh_phien">—</p>
+      <p class="dct-cap">Dự án stock đọc lúc 17:10 mỗi phiên từ dòng lệnh đã khớp (bên chủ động, lệnh lớn), lệnh đặt (CafeF), vị trí giá đóng cửa, khối ngoại và tự doanh, sổ lệnh chờ; máy này lấy lại lúc 17:40. Mỗi lớp bỏ một phiếu MUA, BÁN hoặc trung tính. Đây là mô tả dòng lệnh đã xảy ra: không phải số của nơi phát hành, không phải khuyến nghị, không phải dự báo. Thẻ có vạch màu bên trái là mã tin Telegram có hiện.</p>
+      <h3>Nhịp đã chạy</h3>
+      <p class="dct-cap" data-draw="dl-nhip-dau" data-source="doc_lenh_phien">—</p>
+      <div class="dct-dl">
+        <div class="dct-dl-ve" data-ve="tang">
+          <div class="dau"><h3>Nhịp tăng</h3><span class="dct-cap" data-draw="dl-dem" data-loai="nhip" data-chieu="tang" data-source="doc_lenh">—</span></div>
+          <div class="dct-dl-ds dash-skeleton" data-draw="dl-nhip" data-chieu="tang" data-source="doc_lenh"></div>
+        </div>
+        <div class="dct-dl-ve" data-ve="giam">
+          <div class="dau"><h3>Nhịp giảm</h3><span class="dct-cap" data-draw="dl-dem" data-loai="nhip" data-chieu="giam" data-source="doc_lenh">—</span></div>
+          <div class="dct-dl-ds dash-skeleton" data-draw="dl-nhip" data-chieu="giam" data-source="doc_lenh"></div>
+        </div>
+      </div>
+      <h3>Đang gom, đang bán dần</h3>
+      <p class="dct-cap" data-draw="dl-gom-dau" data-source="doc_lenh_phien">—</p>
+      <div class="dct-dl">
+        <div class="dct-dl-ve" data-ve="tang">
+          <div class="dau"><h3>Đang gom</h3><span class="dct-cap" data-draw="dl-dem" data-loai="gom" data-source="doc_lenh">—</span></div>
+          <div class="dct-dl-ds dash-skeleton" data-draw="dl-gom" data-loai="gom" data-source="doc_lenh"></div>
+        </div>
+        <div class="dct-dl-ve" data-ve="giam">
+          <div class="dau"><h3>Đang bán dần</h3><span class="dct-cap" data-draw="dl-dem" data-loai="ban_dan" data-source="doc_lenh">—</span></div>
+          <div class="dct-dl-ds dash-skeleton" data-draw="dl-gom" data-loai="ban_dan" data-source="doc_lenh"></div>
+        </div>
+      </div>
+      <div id="doc-lenh-cach-doc" data-draw="dl-cach-doc" data-source="doc_lenh_phien"></div>
+    </div>
+  </section>
+
+  <hr class="dct-rule">
+
+  <!-- VÀNG -->
+  <section class="dct-kenh" id="kenh-vang">
+    <div class="dct-kenh-dau">
+      <h2>Vàng</h2>
+      <span class="dct-pill" data-draw="nhan" data-kenh="vang" data-source="tong_quan" data-field="nhan" data-where="kenh=vang">—</span>
+    </div>
+    <div class="dct-kpis">
+      <div class="dct-kpi"><span class="dct-cap">Chênh vàng miếng SJC so với thế giới</span><span class="gt dash-skeleton" data-draw="so" data-ma="vang.chenh.mieng" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=vang.chenh.mieng"></span><span class="dv">triệu đồng/lượng · <span data-draw="so" data-ma="vang.chenh.mieng.pct" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=vang.chenh.mieng.pct">—</span>%</span></div>
+      <div class="dct-kpi"><span class="dct-cap">Chênh nhẫn trơn so với thế giới</span><span class="gt dash-skeleton" data-draw="so" data-ma="vang.chenh.nhan" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=vang.chenh.nhan"></span><span class="dv">triệu đồng/lượng · <span data-draw="so" data-ma="vang.chenh.nhan.pct" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=vang.chenh.nhan.pct">—</span>%</span></div>
+      <div class="dct-kpi"><span class="dct-cap">Miếng SJC bán ra (PNJ)</span><span class="gt dash-skeleton" data-draw="so" data-ma="vang.sjc.ban" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=vang.sjc.ban"></span><span class="dv">triệu đồng/lượng · <span data-draw="ky" data-ma="vang.sjc.ban" data-source="chi_so" data-field="ky" data-where="ma=vang.sjc.ban">—</span></span></div>
+      <div class="dct-kpi"><span class="dct-cap">Thế giới quy đổi</span><span class="gt dash-skeleton" data-draw="so" data-ma="vang.tg.quy_doi" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=vang.tg.quy_doi"></span><span class="dv">triệu đồng/lượng · <span data-draw="so" data-ma="vang.tg.usd_oz" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=vang.tg.usd_oz">—</span> USD/oz</span></div>
+    </div>
+    <div class="dct-grid2">
+      <div class="dct-doc">
+        <h3 id="bd-vang">Hai chênh lệch so với giá thế giới</h3>
+        <div class="dct-chart" data-draw="bieu-do" data-kieu="duong" data-source="chuoi" data-series='[{"ma":"vang.chenh.mieng.pct","ten":"Vàng miếng SJC"},{"ma":"vang.chenh.nhan.pct","ten":"Nhẫn trơn"}]' data-dv="%" data-nd="1" aria-labelledby="bd-vang"></div>
+        <p class="dct-cap">Chênh = giá bán trong nước − (XAU/USD × 1,2057 oz/lượng × giá bán USD Vietcombank). Máy đo mỗi ngày từ 30/11/2026, nên đường sẽ dài dần.</p>
+      </div>
+      <div class="dct-doc">
+        <h3>Đọc thế nào</h3>
+        <ul class="dct-y" data-draw="y" data-kenh="vang" data-source="tong_quan" data-field="y" data-where="kenh=vang"></ul>
+        <h3>Số máy đang dùng</h3>
+        <ul data-draw="so-lieu" data-kenh="vang" data-source="tong_quan" data-field="so_lieu" data-where="kenh=vang"></ul>
+        <p class="dct-thieu" data-draw="thieu" data-kenh="vang" data-source="tong_quan" data-field="thieu" data-where="kenh=vang">—</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="dct-rule">
+
+  <!-- BẤT ĐỘNG SẢN -->
+  <section class="dct-kenh" id="kenh-bds">
+    <div class="dct-kenh-dau">
+      <h2>Bất động sản Hà Nội</h2>
+      <span class="dct-pill" data-draw="nhan" data-kenh="bds" data-source="tong_quan" data-field="nhan" data-where="kenh=bds">—</span>
+    </div>
+    <p class="dct-cap">Giá ở đây là giá RAO trên Chợ Tốt, không phải giá giao dịch. Căn hộ "đã bàn giao" là nhà đã xây xong, gồm các dự án đã bán hết hàng và đang mua bán lại.</p>
+    <div class="dct-kpis">
+      <div class="dct-kpi"><span class="dct-cap">Căn hộ chung cư, giá rao trung vị</span><span class="gt dash-skeleton" data-draw="so" data-ma="bds.hn.chung_cu.gia_m2_tv" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=bds.hn.chung_cu.gia_m2_tv"></span><span class="dv">triệu đồng/m² · <span data-draw="so" data-ma="bds.hn.chung_cu.so_tin" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=bds.hn.chung_cu.so_tin">—</span> tin</span></div>
+      <div class="dct-kpi"><span class="dct-cap">Căn hộ đã bàn giao</span><span class="gt dash-skeleton" data-draw="so" data-ma="bds.hn.chung_cu_da_ban_giao.gia_m2_tv" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=bds.hn.chung_cu_da_ban_giao.gia_m2_tv"></span><span class="dv">triệu đồng/m² · <span data-draw="so" data-ma="bds.hn.chung_cu_da_ban_giao.giam_gia_pct" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=bds.hn.chung_cu_da_ban_giao.giam_gia_pct">—</span>% tin đã hạ giá</span></div>
+      <div class="dct-kpi"><span class="dct-cap">Đất thổ cư</span><span class="gt dash-skeleton" data-draw="so" data-ma="bds.hn.dat_tho_cu.gia_m2_tv" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=bds.hn.dat_tho_cu.gia_m2_tv"></span><span class="dv">triệu đồng/m² · <span data-draw="so" data-ma="bds.hn.dat_tho_cu.so_tin" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=bds.hn.dat_tho_cu.so_tin">—</span> tin</span></div>
+      <div class="dct-kpi"><span class="dct-cap">Đất nền dự án, đất đấu giá</span><span class="gt dash-skeleton" data-draw="so" data-ma="bds.hn.dat_nen_du_an.gia_m2_tv" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=bds.hn.dat_nen_du_an.gia_m2_tv"></span><span class="dv">triệu đồng/m² · <span data-draw="so" data-ma="bds.hn.dat_nen_du_an.so_tin" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=bds.hn.dat_nen_du_an.so_tin">—</span> tin (ít, dao động mạnh)</span></div>
+    </div>
+
+    <div class="dct-grid2">
+      <div class="dct-doc">
+        <h3 id="bang-nhom">Từng nhóm hàng hôm nay</h3>
+        <div class="dct-tbl">
+          <table data-source="bds_nhom" data-row-key="khoa" aria-labelledby="bang-nhom">
+            <thead><tr>
+              <th data-field="ten_nhom">Nhóm</th>
+              <th class="r" data-field="so_tin">Số tin</th>
+              <th class="r" data-field="gia_m2_tv">Trung vị, tr/m²</th>
+              <th class="r dct-hep-an">Khoảng giữa</th>
+              <th class="r dct-hep-an" data-field="tin_ha_gia">Tin đã hạ giá</th>
+              <th class="r">Hạ giá</th>
+            </tr></thead>
+            <tbody data-draw="bang-nhom"></tbody>
+          </table>
+        </div>
+        <p class="dct-cap">Khoảng giữa là từ mức 25% tới mức 75% của giá rao: một nửa số tin nằm trong khoảng này.</p>
+      </div>
+      <div class="dct-doc">
+        <h3>Đọc thế nào</h3>
+        <ul class="dct-y" data-draw="y" data-kenh="bds" data-source="tong_quan" data-field="y" data-where="kenh=bds"></ul>
+        <p class="dct-thieu" data-draw="thieu" data-kenh="bds" data-source="tong_quan" data-field="thieu" data-where="kenh=bds">—</p>
+      </div>
+    </div>
+
+    <div class="dct-sub" id="theo-quan">
+      <div class="dct-tools">
+        <h3 id="bd-quan">Giá rao trung vị theo quận, huyện</h3>
+        <select class="dash-select" id="chon-nhom" aria-label="Chọn nhóm hàng">
+          <option value="chung_cu">Căn hộ chung cư</option>
+          <option value="chung_cu_da_ban_giao">Căn hộ đã bàn giao</option>
+          <option value="nha_o">Nhà ở</option>
+          <option value="dat_tho_cu">Đất thổ cư</option>
+          <option value="dat_nen_du_an">Đất nền dự án, đất đấu giá</option>
+          <option value="ccmn">Chung cư mini</option>
+        </select>
+      </div>
+      <div class="dct-chart cao" data-draw="bieu-do-quan" data-source="bds_nhom" aria-labelledby="bd-quan"></div>
+      <p class="dct-cap">Chỉ hiện quận, huyện có từ 5 tin trở lên. Tên quận, huyện theo địa giới cũ (trước sáp nhập 2025) vì tin rao ghi như vậy.</p>
+    </div>
+
+    <div class="dct-sub" id="du-an">
+      <h3>Dự án đang được rao bán lại</h3>
+      <p class="dct-cap">Dự án lấy theo mã Chợ Tốt gắn trên tin. Giá là giá rao trung vị, chỉ tính khi dự án có từ 5 tin trong ngày (dấu – là chưa đủ tin).</p>
+      <div class="dct-tools">
+        <input class="dct-input" id="tim-du-an" type="search" placeholder="Tìm dự án hoặc quận" aria-label="Tìm dự án hoặc quận">
+        <button class="dct-btn" id="xem-het-du-an" type="button" aria-pressed="false">Xem tất cả</button>
+        <span class="dct-cap"><span class="dct-num" data-draw="dem-du-an" data-source="du_an" data-field="ma_du_an">—</span> dự án</span>
+      </div>
+      <div class="dct-tbl">
+        <table data-source="du_an" data-row-key="ma_du_an" aria-label="Dự án đang được rao bán lại">
+          <thead><tr>
+            <th data-field="ten">Dự án</th>
+            <th class="dct-hep-an" data-field="quan">Quận, huyện</th>
+            <th class="r" data-field="so_tin">Tin</th>
+            <th class="r dct-hep-an" data-field="da_ban_giao">Đã bàn giao</th>
+            <th class="r" data-field="gia_m2_tv">Giá, tr/m²</th>
+          </tr></thead>
+          <tbody data-draw="bang-du-an"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="dct-sub" id="dat-dau-gia">
+      <h3>Đất đấu giá: nhà nước đưa đất ra bán</h3>
+      <p class="dct-cap">Thông báo đấu giá quyền sử dụng đất ở Hà Nội do UBND xã, phường, ban quản lý dự án và Trung tâm Phát triển quỹ đất bán, lấy từ Cổng đấu giá tài sản quốc gia (Bộ Tư pháp). Đây là tiền thật sự rời túi người mua vào ngân sách, không phải đổi chủ. Giá khởi điểm của nhiều phiên chỉ có trong file PDF đính kèm, nên ô giá có thể trống.</p>
+      <div class="dct-kpis">
+        <div class="dct-kpi"><span class="dct-cap">Thông báo mới 7 ngày</span><span class="gt dash-skeleton" data-draw="so" data-ma="dat.dau_gia.thong_bao_7n" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=dat.dau_gia.thong_bao_7n"></span><span class="dv">thông báo · <span data-draw="so" data-ma="dat.dau_gia.thua_7n" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=dat.dau_gia.thua_7n">—</span> thửa</span></div>
+        <div class="dct-kpi"><span class="dct-cap">Phiên đấu giá trong 30 ngày tới</span><span class="gt dash-skeleton" data-draw="so" data-ma="dat.dau_gia.sap_30n" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=dat.dau_gia.sap_30n"></span><span class="dv">phiên · <span data-draw="so" data-ma="dat.dau_gia.thua_sap_30n" data-nd="0" data-source="chi_so" data-field="gia_tri" data-where="ma=dat.dau_gia.thua_sap_30n">—</span> thửa</span></div>
+      </div>
+      <h3 id="bd-dg">Thông báo đấu giá đất theo tuần</h3>
+      <div class="dct-chart" data-draw="bieu-do" data-kieu="cot" data-source="dau_gia_tuan" data-x="tuan" data-series='[{"y":"thong_bao","ten":"Thông báo"}]' data-dv="thông báo" data-nd="0" aria-labelledby="bd-dg"></div>
+      <div class="dct-tools">
+        <h3 id="bang-dg">Các phiên sắp diễn ra</h3>
+        <button class="dct-btn" id="xem-het-dau-gia" type="button" aria-pressed="false">Xem tất cả phiên</button>
+      </div>
+      <p class="dct-cap">Cổng đấu giá không ghi đơn vị giá khởi điểm. Máy hiểu: số từ 1 triệu tới 300 triệu là giá mỗi m² (đất ở chia lô), số từ 1 tỷ trở lên là giá cả khu đất. Mở thông báo gốc để chắc.</p>
+      <div class="dct-tbl">
+        <table data-source="dau_gia" data-row-key="id" aria-labelledby="bang-dg">
+          <thead><tr>
+            <th data-field="ngay_dau_gia">Ngày đấu giá</th>
+            <th data-field="xa">Xã, phường</th>
+            <th class="r" data-field="so_thua">Số thửa</th>
+            <th class="r dct-hep-an" data-field="gia_khoi_diem">Giá khởi điểm</th>
+            <th class="dct-hep-an" data-field="don_vi">Đơn vị bán</th>
+            <th data-field="url">Thông báo gốc</th>
+          </tr></thead>
+          <tbody data-draw="bang-dau-gia"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <hr class="dct-rule">
+
+  <!-- TIẾT KIỆM -->
+  <section class="dct-kenh" id="kenh-tiet-kiem">
+    <div class="dct-kenh-dau">
+      <h2>Tiết kiệm</h2>
+      <span class="dct-pill" data-draw="nhan" data-kenh="tiet_kiem" data-source="tong_quan" data-field="nhan" data-where="kenh=tiet_kiem">—</span>
+    </div>
+    <p class="dct-cap">Lãi suất tiết kiệm tại quầy, khách hàng cá nhân, tiền đồng, lấy ở trang của chính từng ngân hàng. Đây là giá của tiền gửi, chưa phải lượng tiền gửi.</p>
+    <div class="dct-kpis">
+      <div class="dct-kpi"><span class="dct-cap">12 tháng, trung bình ba ngân hàng nhà nước</span><span class="gt dash-skeleton" data-draw="so" data-ma="ls.nn.12t" data-nd="2" data-source="chi_so" data-field="gia_tri" data-where="ma=ls.nn.12t"></span><span class="dv">%/năm · <span data-draw="ky" data-ma="ls.nn.12t" data-source="chi_so" data-field="ky" data-where="ma=ls.nn.12t">—</span></span></div>
+      <div class="dct-kpi"><span class="dct-cap">Vietcombank 12 tháng</span><span class="gt dash-skeleton" data-draw="so" data-ma="ls.vcb.12t" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=ls.vcb.12t"></span><span class="dv">%/năm · 6 tháng <span data-draw="so" data-ma="ls.vcb.6t" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=ls.vcb.6t">—</span>%</span></div>
+      <div class="dct-kpi"><span class="dct-cap">BIDV 12 tháng</span><span class="gt dash-skeleton" data-draw="so" data-ma="ls.bidv.12t" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=ls.bidv.12t"></span><span class="dv">%/năm · 6 tháng <span data-draw="so" data-ma="ls.bidv.6t" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=ls.bidv.6t">—</span>%</span></div>
+      <div class="dct-kpi"><span class="dct-cap">VietinBank 12 tháng</span><span class="gt dash-skeleton" data-draw="so" data-ma="ls.vtb.12t" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=ls.vtb.12t"></span><span class="dv">%/năm · 6 tháng <span data-draw="so" data-ma="ls.vtb.6t" data-nd="1" data-source="chi_so" data-field="gia_tri" data-where="ma=ls.vtb.6t">—</span>%</span></div>
+    </div>
+    <div class="dct-grid2">
+      <div class="dct-doc">
+        <h3 id="bd-ls">Lãi suất tiết kiệm 12 tháng theo ngày</h3>
+        <div class="dct-chart" data-draw="bieu-do" data-kieu="duong" data-source="chuoi" data-series='[{"ma":"ls.vcb.12t","ten":"Vietcombank"},{"ma":"ls.bidv.12t","ten":"BIDV"},{"ma":"ls.vtb.12t","ten":"VietinBank"}]' data-dv="%/năm" data-nd="2" aria-labelledby="bd-ls"></div>
+      </div>
+      <div class="dct-doc">
+        <h3>Đọc thế nào</h3>
+        <ul class="dct-y" data-draw="y" data-kenh="tiet_kiem" data-source="tong_quan" data-field="y" data-where="kenh=tiet_kiem"></ul>
+        <h3>Số máy đang dùng</h3>
+        <ul data-draw="so-lieu" data-kenh="tiet_kiem" data-source="tong_quan" data-field="so_lieu" data-where="kenh=tiet_kiem"></ul>
+        <p class="dct-thieu" data-draw="thieu" data-kenh="tiet_kiem" data-source="tong_quan" data-field="thieu" data-where="kenh=tiet_kiem">—</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="dct-rule">
+
+  <!-- CHƯA ĐO ĐƯỢC -->
+  <section class="dct-kenh" id="kenh-khac">
+    <h2>Kênh chưa đo được</h2>
+    <p class="dct-cap">Hai kênh này chưa có số từ trang gốc, nên trang để trống thay vì lấy số qua báo.</p>
+    <div class="dct-chua">
+      <div class="dct-node" data-muc="chua_do">
+        <span class="ten">Trái phiếu</span>
+        <p class="dct-thieu" data-draw="thieu" data-kenh="trai_phieu" data-source="tong_quan" data-field="thieu" data-where="kenh=trai_phieu">—</p>
+      </div>
+      <div class="dct-node" data-muc="chua_do">
+        <span class="ten">Tài sản mã hóa</span>
+        <ul class="dct-thieu" data-draw="y" data-kenh="crypto" data-source="tong_quan" data-field="y" data-where="kenh=crypto"></ul>
+      </div>
+    </div>
+  </section>
+
+  <hr class="dct-rule">
+
+  <!-- NGUỒN -->
+  <section class="dct-kenh" id="nguon">
+    <h2>Độ tươi của từng nguồn</h2>
+    <p class="dct-cap">Hạng A là cơ quan nhà nước (gồm cả Bộ Tài chính Mỹ cho lợi suất trái phiếu Mỹ), B là tổ chức quốc tế, C là doanh nghiệp tự công bố số của chính mình. Nguồn quá hạn cho phép thì báo trễ.</p>
+    <div class="dct-tbl">
+      <table data-source="do_tuoi" data-row-key="ma" aria-label="Độ tươi của từng nguồn">
+        <thead><tr>
+          <th data-field="ten">Nguồn</th>
+          <th data-field="hang">Hạng</th>
+          <th class="dct-hep-an" data-field="nhip">Nhịp</th>
+          <th data-field="ky">Kỳ mới nhất</th>
+          <th data-field="trang_thai">Trạng thái</th>
+        </tr></thead>
+        <tbody data-draw="bang-nguon"></tbody>
+      </table>
+    </div>
+    <details id="cach-doc">
+      <summary>Luật đọc của trang</summary>
+      <ul>
+        <li>Mua tài sản trong nước là đổi chủ, tiền không mất đi. Dòng tiền thật chỉ đo qua bốn dạng: tiền mới (tín dụng, margin), tiền quay (giá trị giao dịch), tiền đổi dạng rời ngân hàng (tiền mặt, mua vàng nhập khẩu, mua ngoại tệ), vốn huy động (phát hành).</li>
+        <li>Mỗi kênh có ba lớp: lượng, áp lực, giá. Chỉ nói "tiền vào" hay "tiền ra" khi lớp lượng xác nhận. Không có lớp lượng thì ghi "chưa kết luận" và nói áp lực đang theo chiều nào.</li>
+        <li>Không lấy con số qua báo, đài, tạp chí, kể cả khi họ dẫn lời cơ quan. Chỗ nào chưa nối được trang gốc thì để trống.</li>
+        <li>"Không đo được" khác "đo được số nhỏ": thiếu dữ liệu thì không ghi số.</li>
+        <li>Ngưỡng đọc kênh hiện là ngưỡng khởi đầu, sẽ được kiểm lại trên dữ liệu lịch sử khi đủ số.</li>
+      </ul>
+    </details>
+  </section>
+</div>
+
+<script>(function () {
+/* Đọc từng bảng trong file trang.json do máy xuất (17:40 mỗi ngày, vàng/tỷ giá/USDT mỗi giờ 08:00–17:00). */
+dash.loader('tong_quan', {description: 'Lấy bảng tong_quan (kết quả đọc từng kênh) trong file trang.json', fn: ({answer}) => answer.tong_quan});
+dash.loader('chi_so', {description: 'Lấy bảng chi_so (số mới nhất từng chỉ báo) trong file trang.json', fn: ({answer}) => answer.chi_so});
+dash.loader('chuoi', {description: 'Lấy bảng chuoi (chuỗi theo ngày, tối đa 200 điểm mỗi chỉ báo, lợi suất Mỹ 540 phiên) trong file trang.json', fn: ({answer}) => answer.chuoi});
+dash.loader('bds_nhom', {description: 'Lấy bảng bds_nhom (tin rao theo nhóm và quận) trong file trang.json', fn: ({answer}) => answer.bds_nhom});
+dash.loader('du_an', {description: 'Lấy bảng du_an (dự án có tin rao bán lại) trong file trang.json', fn: ({answer}) => answer.du_an});
+dash.loader('dau_gia', {description: 'Lấy bảng dau_gia (thông báo đấu giá đất) trong file trang.json', fn: ({answer}) => answer.dau_gia});
+dash.loader('dau_gia_tuan', {description: 'Lấy bảng dau_gia_tuan (thông báo đấu giá theo tuần) trong file trang.json', fn: ({answer}) => answer.dau_gia_tuan});
+dash.loader('do_tuoi', {description: 'Lấy bảng do_tuoi (độ tươi từng nguồn) trong file trang.json', fn: ({answer}) => answer.do_tuoi});
+dash.loader('hop_luu', {description: 'Lấy bảng hop_luu (top 10 mã mỗi vế của tờ hợp lưu, 5 phiên gần nhất và cột tổng 5 phiên) trong file trang.json', fn: ({answer}) => answer.hop_luu});
+dash.loader('hop_luu_to', {description: 'Lấy bảng hop_luu_to (đọc kèm mỗi vế của tờ hợp lưu) trong file trang.json', fn: ({answer}) => answer.hop_luu_to});
+dash.loader('doc_lenh', {description: 'Lấy bảng doc_lenh (đọc hành động mua bán của stock: nhịp đã chạy, đang gom, đang bán dần, 5 phiên gần nhất) trong file trang.json', fn: ({answer}) => answer.doc_lenh});
+dash.loader('doc_lenh_phien', {description: 'Lấy bảng doc_lenh_phien (thông tin từng phiên của phần đọc hành động mua bán) trong file trang.json', fn: ({answer}) => answer.doc_lenh_phien});
+})();</script>
+
+<script>(function () {
+/* Định dạng số và ngày theo kiểu Việt Nam: 1.234,5 và 30/11/2026. */
+window.dct = window.dct || {};
+dct.vn = d3.formatLocale({decimal: ',', thousands: '.', grouping: [3], currency: ['', '']});
+dct.so = (v, nd) => (v === null || v === undefined || v === '' || isNaN(+v)) ? '—' : dct.vn.format(',.' + (nd ?? 1) + 'f')(+v);
+dct.ngay = (s) => (s && s.length >= 10) ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : (s || '—');
+dct.ngayNgan = (s) => (s && s.length >= 10) ? s.slice(8, 10) + '/' + s.slice(5, 7) : (s || '');
+dct.xongTai = (el, q) => { if (q.status !== 'loading') el.classList.remove('dash-skeleton'); };
+dct.hang = (ma, q) => (q.status === 'ok' ? q.data : []).find((r) => r.ma === ma);
+dct.kenh = (k) => { const q = dash.data('tong_quan'); return {q, r: (q.status === 'ok' ? q.data : []).find((x) => x.kenh === k)}; };
+dct.trangThaiNguon = (t) => /^đúng hạn/.test(t) ? 'ok' : /TRỄ|lỗi|chan|CHƯA CÓ SỐ/.test(t) ? 'tre' : /chờ/.test(t) ? 'cho' : 'khong';
+dct.dangLoi = (q) => q.status === 'error';
+})();</script>
+
+<script>(function () {
+/* Chữ và số rời: tóm tắt, nhãn kênh, số mới nhất, kỳ, danh sách đọc. */
+dash.draw('lap-luc', (el) => {
+  const q = dash.data('tong_quan');
+  el.textContent = q.status === 'ok' && q.data.length ? q.data[0].lap_luc : '—';
+});
+
+dash.draw('tom-tat', (el) => {
+  const q = dash.data('tong_quan');
+  if (q.status !== 'ok') { el.textContent = q.status === 'error' ? 'Chưa đọc được kết quả từng kênh.' : '—'; return; }
+  const dem = d3.rollup(q.data, (v) => v.length, (r) => r.muc);
+  const vao = q.data.filter((r) => r.muc === 'vao').map((r) => r.ten);
+  const ra = q.data.filter((r) => r.muc === 'ra').map((r) => r.ten);
+  const cb = q.data.filter((r) => r.muc === 'canh_bao').map((r) => r.ten);
+  const phan = [];
+  if (vao.length) phan.push('Tiền đang vào: ' + vao.join(', ') + '.');
+  if (ra.length) phan.push('Tiền đang ra hoặc chậm lại: ' + ra.join(', ') + '.');
+  if (cb.length) phan.push('Áp lực cao: ' + cb.join(', ') + '.');
+  if (!vao.length && !ra.length) phan.push('Hôm nay chưa kênh nào đủ số đo lượng tiền để nói tiền đang vào hay ra.');
+  phan.push((dem.get('trung_tinh') || 0) + ' mục bình thường, ' + (dem.get('chua_ket_luan') || 0) + ' mục chưa kết luận, ' + (dem.get('chua_do') || 0) + ' kênh chưa đo được.');
+  el.textContent = phan.join(' ');
+});
+
+dash.draw('nhan', (el) => {
+  const {q, r} = dct.kenh(el.dataset.kenh);
+  if (q.status !== 'ok' || !r) { el.textContent = q.status === 'error' ? 'lỗi tải' : '—'; el.removeAttribute('data-muc'); return; }
+  el.textContent = el.closest('.dct-node') ? r.nhan.replace(/\s*\(.*\)\s*$/, '') : r.nhan;
+  el.dataset.muc = r.muc;
+});
+
+/* Viền màu của ô kênh trên bản đồ: chỉ đổi class (không phải hình vẽ, vì trong ô còn nhãn và số). */
+dash.onData(() => {
+  const q = dash.data('tong_quan');
+  for (const a of document.querySelectorAll('a.dct-node[data-kenh]')) {
+    const r = (q.status === 'ok' ? q.data : []).find((x) => x.kenh === a.dataset.kenh);
+    for (const c of [...a.classList]) if (c.startsWith('muc-')) a.classList.remove(c);
+    if (r) a.classList.add('muc-' + r.muc);
+  }
+});
+
+dash.draw('so', (el) => {
+  const q = dash.data('chi_so');
+  dct.xongTai(el, q);
+  const r = dct.hang(el.dataset.ma, q);
+  const chia = +(el.dataset.chia || 1);
+  el.textContent = r ? dct.so(+r.gia_tri / chia, +(el.dataset.nd ?? 1)) : (q.status === 'error' ? 'lỗi' : '—');
+});
+
+dash.draw('ky', (el) => {
+  const q = dash.data('chi_so');
+  const r = dct.hang(el.dataset.ma, q);
+  const tam = r && (r.tam === true || r.tam === 'true');
+  el.textContent = r ? dct.ngay(r.ky) + (tam ? ', tạm lúc ' + r.luc : '') : '—';
+});
+
+/* Vàng, tỷ giá Vietcombank, USDT lấy mỗi giờ 08:00–17:00: số của hôm nay trước 17:30 là số tạm (cột tam, luc). */
+dash.draw('tam', (el) => {
+  const q = dash.data('chi_so');
+  const t = (q.status === 'ok' ? q.data : []).filter((r) => r.tam === true || r.tam === 'true');
+  if (!t.length) { el.textContent = q.status === 'loading' ? '—' : ''; return; }
+  const luc = t.map((r) => String(r.luc || '')).sort().pop();
+  el.textContent = 'Vàng, tỷ giá Vietcombank và USDT hôm nay đang là số tạm lấy lúc ' + luc + '; lượt 17:40 thay bằng số chốt.';
+});
+
+function veDanhSach(el, truong) {
+  const {q, r} = dct.kenh(el.dataset.kenh);
+  el.replaceChildren();
+  const dong = r && r[truong] ? String(r[truong]).split('\n').filter(Boolean) : [];
+  if (!dong.length) {
+    const li = document.createElement('li');
+    li.className = 'dct-muted';
+    li.textContent = q.status === 'error' ? 'Chưa tải được.' : q.status === 'ok' ? 'Chưa có.' : '—';
+    el.append(li);
+    return;
+  }
+  for (const t of dong) { const li = document.createElement('li'); li.textContent = t; el.append(li); }
+}
+dash.draw('y', (el) => veDanhSach(el, 'y'));
+dash.draw('so-lieu', (el) => veDanhSach(el, 'so_lieu'));
+
+dash.draw('thieu', (el) => {
+  const {q, r} = dct.kenh(el.dataset.kenh);
+  el.textContent = r && r.thieu ? 'Chưa đo được: ' + r.thieu + '.' : (q.status === 'ok' ? '' : '—');
+});
+
+dash.draw('dem-nguon', (el) => {
+  const q = dash.data('do_tuoi');
+  el.textContent = q.status === 'ok' ? q.data.filter((r) => r.loai === el.dataset.loai).length : '—';
+});
+dash.draw('dem-tre', (el) => {
+  const q = dash.data('do_tuoi');
+  el.textContent = q.status === 'ok' ? q.data.filter((r) => r.loai === 'dang_lay' && dct.trangThaiNguon(r.trang_thai) === 'tre').length : '—';
+});
+})();</script>
+
+<script>(function () {
+/* Biểu đồ đường / cột theo ngày, dùng chung cho mọi thẻ. Đọc chuỗi theo data-series (mỗi chuỗi: ma, ten, mau tùy chọn).
+   data-chong="1" với data-kieu="cot": cột chồng (chuỗi đầu ở dưới), chú thích hiện thêm tổng; data-tb tính trên chuỗi đầu.
+   data-nhan-x="thang": nhãn trục ngang dạng tháng/năm (chuỗi dài nhiều năm). */
+dash.draw('bieu-do', (el) => {
+  const q = dash.data(el.dataset.source);
+  el.replaceChildren();
+  if (q.status !== 'ok') {
+    const p = document.createElement('p');
+    p.className = 'dct-cap';
+    p.textContent = q.status === 'error' ? 'Biểu đồ này chưa tải được dữ liệu.' : '—';
+    el.append(p);
+    return;
+  }
+  const spec = JSON.parse(el.dataset.series || '[]');
+  const xf = el.dataset.x || 'ky';
+  const nd = +(el.dataset.nd ?? 1);
+  const dv = el.dataset.dv || '';
+  const series = spec.map((s, i) => ({
+    ten: s.ten, mau: s.mau || dash.colors[i % dash.colors.length],
+    diem: q.data.filter((r) => !s.ma || r.ma === s.ma)
+      .map((r) => ({x: String(r[xf]).slice(0, 10), y: +r[s.y || 'gia_tri']}))
+      .filter((d) => d.x && !isNaN(d.y)).sort((a, b) => d3.ascending(a.x, b.x)),
+  }));
+  const tatCa = series.flatMap((s) => s.diem);
+  if (!tatCa.length) {
+    const p = document.createElement('p'); p.className = 'dct-cap'; p.textContent = 'Chưa có số.'; el.append(p); return;
+  }
+  const W = Math.max(260, el.clientWidth || 300);
+  const H = Math.max(180, el.clientHeight || 200) - (series.length > 1 ? 22 : 0);
+  const pr = d3.timeParse('%Y-%m-%d');
+  const xs = Array.from(new Set(tatCa.map((d) => d.x))).sort();
+  const chong = el.dataset.kieu === 'cot' && el.dataset.chong === '1' && series.length > 1;
+  const kieuCot = el.dataset.kieu === 'cot' && (series.length === 1 || chong);
+  const tongX = chong ? d3.rollup(tatCa, (v) => d3.sum(v, (d) => Math.max(0, d.y)), (d) => d.x) : null;
+  const yMin = d3.min(tatCa, (d) => d.y), yMax = chong ? d3.max(tongX.values()) : d3.max(tatCa, (d) => d.y);
+  const y0 = kieuCot ? Math.min(0, yMin) : Math.max(yMin >= 0 ? 0 : -Infinity, yMin - (yMax - yMin || Math.abs(yMax) * 0.05 || 1) * 0.15);
+  const y1 = yMax + (yMax - yMin || Math.abs(yMax) * 0.05 || 1) * 0.15;
+  const y = d3.scaleLinear().domain([y0, y1]).nice(4);
+  const fmtY = (v) => dct.vn.format(',.' + (Math.abs(y.domain()[1]) >= 100 ? 0 : nd) + 'f')(v);
+  const ticks = y.ticks(4);
+  const svg = d3.select(el).append('svg').attr('role', 'img')
+    .attr('aria-label', (series.map((s) => s.ten).join(', ')) + (chong ? ' (cột chồng)' : '') + ', ' + xs.length + ' mốc, đơn vị ' + dv);
+  const tmp = svg.append('g');
+  const wTick = d3.max(ticks, (t) => { const n = tmp.append('text').text(fmtY(t)).node(); return n.getComputedTextLength ? n.getComputedTextLength() : 30; }) || 30;
+  tmp.remove();
+  const m = {t: 10, r: 12, b: 24, l: Math.ceil(wTick) + 10};
+  svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  y.range([H - m.b, m.t]);
+  const x = kieuCot ? d3.scaleBand().domain(xs).range([m.l, W - m.r]).paddingInner(0.2)
+    : d3.scaleTime().domain(d3.extent(xs, (s) => pr(s))).range([m.l + 4, W - m.r - 4]);
+  const px = (s) => kieuCot ? x(s) + x.bandwidth() / 2 : (xs.length === 1 ? (m.l + W - m.r) / 2 : x(pr(s)));
+  svg.append('g').attr('class', 'grid').selectAll('line').data(ticks).join('line')
+    .attr('x1', m.l).attr('x2', W - m.r).attr('y1', (t) => y(t)).attr('y2', (t) => y(t));
+  svg.append('g').selectAll('text').data(ticks).join('text')
+    .attr('x', m.l - 6).attr('y', (t) => y(t)).attr('dy', '0.32em').attr('text-anchor', 'end').text(fmtY);
+  const soNhan = Math.max(2, Math.min(6, Math.floor((W - m.l - m.r) / 70)));
+  const nhanX = xs.length <= soNhan ? xs : d3.range(soNhan).map((i) => xs[Math.round(i * (xs.length - 1) / (soNhan - 1))]);
+  svg.append('g').selectAll('text').data(Array.from(new Set(nhanX))).join('text')
+    .attr('x', (s) => px(s)).attr('y', H - 6).attr('text-anchor', (s, i, a) => i === 0 && a.length > 1 ? 'start' : i === a.length - 1 && a.length > 1 ? 'end' : 'middle')
+    .text((s) => el.dataset.nhanX === 'thang' ? s.slice(5, 7) + '/' + s.slice(0, 4) : dct.ngayNgan(s));
+  if (kieuCot) {
+    const s = series[0];
+    const coSo = new Map();   // cột chồng: chuỗi sau đứng trên đỉnh chuỗi trước
+    for (const c of (chong ? series : [s])) {
+      const cot = c.diem.map((d) => { const b = coSo.get(d.x) || 0; if (d.y > 0) coSo.set(d.x, b + d.y); return {x: d.x, b: d.y > 0 ? b : 0, y: d.y}; });
+      svg.append('g').selectAll('rect').data(cot).join('rect')
+        .attr('x', (d) => x(d.x)).attr('width', Math.max(1, x.bandwidth())).attr('y', (d) => y(d.b + Math.max(0, d.y)))
+        .attr('height', (d) => Math.abs(y(d.b + d.y) - y(d.b))).attr('rx', chong ? 0 : 1).style('fill', c.mau);
+    }
+    const tb = +(el.dataset.tb || 0);
+    if (tb && s.diem.length >= tb) {
+      const dTb = s.diem.map((d, i) => i + 1 >= tb ? {x: d.x, y: d3.mean(s.diem.slice(i + 1 - tb, i + 1), (v) => v.y)} : null).filter(Boolean);
+      svg.append('path').datum(dTb).attr('fill', 'none').style('stroke', 'var(--color-fg)').attr('stroke-width', 1.2).attr('opacity', 0.7)
+        .attr('d', d3.line().x((d) => px(d.x)).y((d) => y(d.y)));
+    }
+  } else {
+    for (const s of series) {
+      if (s.diem.length > 1) {
+        svg.append('path').datum(s.diem).attr('fill', 'none').style('stroke', s.mau).attr('stroke-width', 2)
+          .attr('d', d3.line().x((d) => px(d.x)).y((d) => y(d.y)));
+      }
+      const cuoi = s.diem[s.diem.length - 1];
+      if (cuoi) svg.append('circle').attr('cx', px(cuoi.x)).attr('cy', y(cuoi.y)).attr('r', 3.5).style('fill', s.mau);
+    }
+    if (xs.length === 1) {
+      svg.append('text').attr('class', 'note').attr('x', (m.l + W - m.r) / 2).attr('y', m.t + 12).attr('text-anchor', 'middle')
+        .text('Mới có 1 lần đo, đường sẽ hiện từ lần đo sau');
+    }
+  }
+  if (series.length > 1) {
+    const cap = document.createElement('div'); cap.className = 'dct-chart-cap dct-cap';
+    for (const s of series) {
+      const k = document.createElement('span'); k.className = 'dct-key';
+      const i = document.createElement('i'); i.style.background = s.mau; k.append(i, document.createTextNode(s.ten));
+      cap.append(k);
+    }
+    el.append(cap);
+  }
+  const tip = document.createElement('div'); tip.className = 'dct-tip'; tip.hidden = true; el.append(tip);
+  const day = svg.append('line').style('stroke', 'var(--cds-chart-reference)').attr('y1', m.t).attr('y2', H - m.b).attr('opacity', 0);
+  const hien = (ev) => {
+    const [mx] = d3.pointer(ev, svg.node());
+    const scale = W / (svg.node().getBoundingClientRect().width || W);
+    const xv = mx * 1;
+    let gan = xs[0], kc = Infinity;
+    for (const s of xs) { const d = Math.abs(px(s) - xv); if (d < kc) { kc = d; gan = s; } }
+    day.attr('x1', px(gan)).attr('x2', px(gan)).attr('opacity', 1);
+    tip.replaceChildren();
+    const t = document.createElement('div'); t.textContent = dct.ngay(gan); tip.append(t);
+    for (const s of series) {
+      const d = s.diem.find((v) => v.x === gan);
+      if (!d) continue;
+      const r = document.createElement('div'); r.append(document.createTextNode((series.length > 1 ? s.ten + ': ' : '')));
+      const b = document.createElement('b'); b.textContent = dct.so(d.y, nd) + ' ' + dv; r.append(b); tip.append(r);
+    }
+    if (chong) {
+      const r = document.createElement('div'); r.append(document.createTextNode('Tổng: '));
+      const b = document.createElement('b'); b.textContent = dct.so(tongX.get(gan), nd) + ' ' + dv; r.append(b); tip.append(r);
+    }
+    tip.hidden = false;
+    const left = Math.min(Math.max(0, px(gan) / scale - tip.offsetWidth / 2), el.clientWidth - tip.offsetWidth);
+    tip.style.left = left + 'px'; tip.style.top = '0px';
+  };
+  svg.on('pointermove', hien).on('pointerdown', hien).on('pointerleave', () => { tip.hidden = true; day.attr('opacity', 0); });
+});
+})();</script>
+
+<script>(function () {
+/* Lợi suất trái phiếu chính phủ Mỹ: nến dựng từ số chốt cuối ngày của Bộ Tài chính Mỹ (không có giá trong phiên).
+   Nến tuần: mở = chốt tuần trước; cao, thấp = cao, thấp của các lần chốt trong tuần, tính cả mở; đóng = chốt cuối tuần.
+   Nến ngày: mở = chốt phiên trước, đóng = chốt phiên đó, cao/thấp = hai số đó (không có râu).
+   Chọn kỳ hạn và khung nến bằng nút tĩnh; lựa chọn giữ trên dct.ust để lần vẽ lại không mất. */
+window.dct = window.dct || {};
+dct.ust = dct.ust || {ma: 'ust.10n', khung: 'tuan'};
+dct.ust.ten = {'ust.10n': '10 năm', 'ust.2n': '2 năm', 'ust.30n': '30 năm', 'ust.3t': '3 tháng'};
+dct.ust.dungNen = (diem, khung) => {
+  if (khung === 'ngay') {
+    return diem.slice(1).map((d, i) => {
+      const o = diem[i].y;
+      return {tu: d.x, den: d.x, n: 1, o, c: d.y, h: Math.max(o, d.y), l: Math.min(o, d.y)};
+    });
+  }
+  const pr = d3.timeParse('%Y-%m-%d'), fm = d3.timeFormat('%Y-%m-%d');
+  const tuan = d3.groups(diem, (d) => fm(d3.timeMonday.floor(pr(d.x))));
+  const ra = [];
+  for (let i = 1; i < tuan.length; i++) {
+    const truoc = tuan[i - 1][1], nay = tuan[i][1], ys = nay.map((d) => d.y);
+    const o = truoc[truoc.length - 1].y;
+    ra.push({tu: nay[0].x, den: nay[nay.length - 1].x, n: nay.length, o, c: ys[ys.length - 1],
+      h: Math.max(o, ...ys), l: Math.min(o, ...ys)});
+  }
+  return ra;
+};
+
+dash.draw('nen-ust', (el) => {
+  const q = dash.data(el.dataset.source);
+  el.replaceChildren();
+  const chu = (t) => { const p = document.createElement('p'); p.className = 'dct-cap'; p.textContent = t; el.append(p); };
+  if (q.status !== 'ok') { chu(q.status === 'error' ? 'Biểu đồ này chưa tải được dữ liệu.' : '—'); return; }
+  const {ma, khung} = dct.ust;
+  const ten = dct.ust.ten[ma] || ma;
+  const diem = q.data.filter((r) => r.ma === ma).map((r) => ({x: String(r.ky).slice(0, 10), y: +r.gia_tri}))
+    .filter((d) => d.x && !isNaN(d.y)).sort((a, b) => d3.ascending(a.x, b.x));
+  const tatCa = dct.ust.dungNen(diem, khung);
+  if (!tatCa.length) { chu('Chưa có số lợi suất Mỹ kỳ hạn ' + ten + ' trong file dữ liệu.'); return; }
+
+  const dau = document.createElement('div'); dau.className = 'dct-nen-dau'; el.append(dau);
+  const W = Math.max(280, el.clientWidth || 300);
+  const H = W < 520 ? 250 : 300;
+  const fmt = (v) => dct.so(v, 2);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+    .attr('data-source', 'chuoi').attr('data-where', 'ma=' + ma);
+  const thu = svg.append('text').text('10,00');
+  const wNhan = (thu.node().getComputedTextLength ? thu.node().getComputedTextLength() : 0) || 34;
+  thu.remove();
+  const m = {t: 8, r: Math.ceil(wNhan) + 16, b: 22, l: 2};
+  const rong = W - m.l - m.r;
+  const nen = tatCa.slice(-Math.max(10, Math.floor(rong / 6)));   // mỗi nến ít nhất 6 px
+  const buoc = rong / nen.length;
+  const than = Math.max(1, Math.min(12, buoc * 0.68));
+  const cx = (i) => m.l + buoc * (i + 0.5);
+  const lo = d3.min(nen, (d) => d.l), hi = d3.max(nen, (d) => d.h), dem = (hi - lo || 0.1) * 0.06;
+  const y = d3.scaleLinear().domain([lo - dem, hi + dem]).range([H - m.b, m.t]).nice(5);
+  const cuoi = nen[nen.length - 1];
+  svg.attr('aria-label', 'Nến ' + (khung === 'tuan' ? 'tuần' : 'ngày') + ' lợi suất trái phiếu chính phủ Mỹ kỳ hạn ' + ten + ', '
+    + nen.length + ' nến từ ' + dct.ngay(nen[0].tu) + ' đến ' + dct.ngay(cuoi.den) + '; nến cuối mở ' + fmt(cuoi.o)
+    + ', đóng ' + fmt(cuoi.c) + ' %/năm, thấp nhất ' + fmt(lo) + ', cao nhất ' + fmt(hi) + ' trong khung');
+
+  const ticks = y.ticks(5);
+  svg.append('g').attr('class', 'grid').selectAll('line').data(ticks).join('line')
+    .attr('x1', m.l).attr('x2', W - m.r).attr('y1', (t) => y(t)).attr('y2', (t) => y(t));
+  svg.append('g').selectAll('text').data(ticks.filter((t) => Math.abs(y(t) - y(cuoi.c)) >= 12)).join('text')   // nhường chỗ nhãn giá cuối
+    .attr('x', W - m.r + 6).attr('y', (t) => y(t)).attr('dy', '0.32em').text((t) => dct.so(t, 2));
+  // nhãn trục ngang: đầu mỗi tháng, cách nhau ít nhất 64 px
+  const nhan = [];
+  nen.forEach((d, i) => {
+    if (!i || d.tu.slice(0, 7) === nen[i - 1].tu.slice(0, 7)) return;   // nến đầu thường giữa tháng: không ghi
+    if (nhan.length && cx(i) - cx(nhan[nhan.length - 1]) < 64) return;
+    if (cx(i) < m.l + 18 || cx(i) > W - m.r - 18) return;
+    nhan.push(i);
+  });
+  svg.append('g').selectAll('text').data(nhan).join('text')
+    .attr('x', (i) => cx(i)).attr('y', H - 6).attr('text-anchor', 'middle')
+    .text((i) => nen[i].tu.slice(5, 7) + '/' + nen[i].tu.slice(0, 4));
+
+  const mau = (d) => d.c > d.o ? 'var(--color-ok)' : d.c < d.o ? 'var(--color-bad)' : 'var(--color-fg-muted)';
+  const g = svg.append('g');
+  g.selectAll('line').data(nen).join('line')
+    .attr('x1', (d, i) => cx(i)).attr('x2', (d, i) => cx(i)).attr('y1', (d) => y(d.h)).attr('y2', (d) => y(d.l))
+    .style('stroke', mau).attr('stroke-width', 1);
+  g.selectAll('rect').data(nen).join('rect')
+    .attr('x', (d, i) => cx(i) - than / 2).attr('width', than)
+    .attr('y', (d) => y(Math.max(d.o, d.c))).attr('height', (d) => Math.max(1, Math.abs(y(d.o) - y(d.c))))
+    .style('fill', mau);
+
+  // đường giá cuối, nhãn trên trục phải
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(cuoi.c)).attr('y2', y(cuoi.c))
+    .style('stroke', mau(cuoi)).attr('stroke-dasharray', '3 3').attr('opacity', 0.9);
+  const nhanO = (mauNen, mauChu) => {
+    const o = svg.append('g').style('pointer-events', 'none');
+    o.append('rect').attr('x', W - m.r + 2).attr('y', -9).attr('width', m.r - 2).attr('height', 18).attr('rx', 3).style('fill', mauNen);
+    const t = o.append('text').attr('x', W - m.r + 6).attr('dy', '0.32em').style('fill', mauChu).style('font-weight', 500);
+    return {o, t};
+  };
+  const nc = nhanO(mau(cuoi), 'var(--color-bg)');
+  nc.o.attr('transform', `translate(0,${y(cuoi.c)})`); nc.t.text(fmt(cuoi.c));
+
+  // phần đầu: mở, cao, thấp, đóng của nến đang trỏ (mặc định nến cuối)
+  const ghiDau = (d) => {
+    dau.replaceChildren();
+    const b = (t, cls) => { const e = document.createElement('b'); e.textContent = t; if (cls) e.className = cls; return e; };
+    const o = (...x) => { const e = document.createElement('span'); e.append(...x); return e; };
+    const bp = Math.round((d.c - d.o) * 100);
+    dau.append(
+      o(b('Mỹ ' + ten), ' · nến ' + (khung === 'tuan' ? 'tuần' : 'ngày')),
+      o(khung === 'tuan' ? dct.ngayNgan(d.tu) + '–' + dct.ngay(d.den) + ' (' + d.n + ' phiên)' : dct.ngay(d.den)),
+      o('Mở ', b(fmt(d.o))), o('Cao ', b(fmt(d.h))), o('Thấp ', b(fmt(d.l))), o('Đóng ', b(fmt(d.c))),
+      o(b((bp > 0 ? '+' : '') + (bp === 0 ? '0' : dct.so(bp, 0)) + ' điểm cơ bản', bp > 0 ? 'len' : bp < 0 ? 'xuong' : '')));
+  };
+  ghiDau(cuoi);
+
+  // con trỏ chữ thập
+  const doc = svg.append('line').style('stroke', 'var(--cds-chart-reference)').style('pointer-events', 'none')
+    .attr('stroke-dasharray', '2 3').attr('y1', m.t).attr('y2', H - m.b).attr('opacity', 0);
+  const ngang = svg.append('line').style('stroke', 'var(--cds-chart-reference)').style('pointer-events', 'none')
+    .attr('stroke-dasharray', '2 3').attr('x1', m.l).attr('x2', W - m.r).attr('opacity', 0);
+  const nt = nhanO('var(--color-fg)', 'var(--color-bg)');
+  nt.o.attr('opacity', 0);
+  const an = () => { doc.attr('opacity', 0); ngang.attr('opacity', 0); nt.o.attr('opacity', 0); ghiDau(cuoi); };
+  const tro = (ev) => {
+    const [mx, my] = d3.pointer(ev, svg.node());
+    const i = Math.max(0, Math.min(nen.length - 1, Math.floor((mx - m.l) / buoc)));
+    const yy = Math.max(m.t, Math.min(H - m.b, my));
+    doc.attr('x1', cx(i)).attr('x2', cx(i)).attr('opacity', 1);
+    ngang.attr('y1', yy).attr('y2', yy).attr('opacity', 1);
+    nt.o.attr('opacity', 1).attr('transform', `translate(0,${yy})`); nt.t.text(fmt(y.invert(yy)));
+    ghiDau(nen[i]);
+  };
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', rong).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointermove', tro).on('pointerdown', tro).on('pointerleave', an);
+});
+
+/* Thay đổi so với 5 phiên trước, tính bằng điểm cơ bản (data-he: 100 với chuỗi %, 1 với chuỗi đã là điểm cơ bản). */
+dash.draw('doi-5', (el) => {
+  const q = dash.data('chi_so');
+  const r = dct.hang(el.dataset.ma, q);
+  if (!r || r.gia_tri_truoc_5 === null || r.gia_tri_truoc_5 === undefined) { el.textContent = q.status === 'ok' && r ? 'chưa đủ 6 phiên' : '—'; return; }
+  const bp = Math.round((+r.gia_tri - +r.gia_tri_truoc_5) * +(el.dataset.he || 100));
+  el.textContent = (bp > 0 ? '+' : '') + (bp === 0 ? '0' : dct.so(bp, 0)) + ' điểm cơ bản so với 5 phiên trước';
+});
+
+for (const b of document.querySelectorAll('[data-ust-ma], [data-ust-khung]')) b.addEventListener('click', () => {
+  const truong = b.dataset.ustMa ? 'ma' : 'khung';
+  dct.ust[truong] = b.dataset.ustMa || b.dataset.ustKhung;
+  for (const x of document.querySelectorAll(truong === 'ma' ? '[data-ust-ma]' : '[data-ust-khung]')) x.setAttribute('aria-pressed', String(x === b));
+  dash.draw('nen-ust');
+});
+})();</script>
+
+<script>(function () {
+/* Bất động sản: bảng nhóm, biểu đồ theo quận, bảng dự án. */
+const TEN_NGAN = {chung_cu: 'Căn hộ chung cư', chung_cu_da_ban_giao: '· đã bàn giao', chung_cu_chua_ban_giao: '· chưa bàn giao',
+  ccmn: 'Chung cư mini', tap_the: 'Tập thể', nha_o: 'Nhà ở', dat_tho_cu: 'Đất thổ cư', dat_nen_du_an: 'Đất nền dự án, đấu giá',
+  dat_cong_nghiep: 'Đất công nghiệp', dat_nong_nghiep: 'Đất nông nghiệp'};
+const NHOM_XEM = ['chung_cu', 'chung_cu_da_ban_giao', 'chung_cu_chua_ban_giao', 'ccmn', 'tap_the', 'nha_o', 'dat_tho_cu', 'dat_nen_du_an', 'dat_cong_nghiep', 'dat_nong_nghiep'];
+
+dct.oTrong = (tb, cot, chu) => {
+  const tr = document.createElement('tr'); const td = document.createElement('td');
+  td.colSpan = cot; td.className = 'dct-muted'; td.textContent = chu; tr.append(td); tb.append(tr);
+};
+dct.o = (tr, chu, lop) => { const td = document.createElement('td'); if (lop) td.className = lop; td.textContent = chu; tr.append(td); return td; };
+const oTrong = dct.oTrong, o = dct.o;
+
+dash.draw('bang-nhom', (tb) => {
+  const q = dash.data('bds_nhom');
+  tb.replaceChildren();
+  if (q.status !== 'ok') { oTrong(tb, 6, q.status === 'error' ? 'Chưa tải được bảng này.' : '—'); return; }
+  const rows = q.data.filter((r) => r.cap === 'toan_tp').sort((a, b) => NHOM_XEM.indexOf(a.nhom) - NHOM_XEM.indexOf(b.nhom));
+  if (!rows.length) { oTrong(tb, 6, 'Chưa có tin rao.'); return; }
+  for (const r of rows) {
+    const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.khoa);
+    o(tr, TEN_NGAN[r.nhom] || r.ten_nhom);
+    o(tr, dct.so(r.so_tin, 0), 'r');
+    o(tr, dct.so(r.gia_m2_tv, 1), 'r');
+    o(tr, r.gia_m2_p25 == null ? '—' : dct.so(r.gia_m2_p25, 0) + '–' + dct.so(r.gia_m2_p75, 0), 'r dct-hep-an');
+    o(tr, dct.so(r.tin_ha_gia, 0), 'r dct-hep-an');
+    o(tr, r.so_tin ? dct.so(100 * r.tin_ha_gia / r.so_tin, 0) + '%' : '—', 'r');
+    tb.append(tr);
+  }
+});
+
+dash.draw('bieu-do-quan', (el) => {
+  const q = dash.data('bds_nhom');
+  el.replaceChildren();
+  if (q.status !== 'ok') { const p = document.createElement('p'); p.className = 'dct-cap'; p.textContent = q.status === 'error' ? 'Biểu đồ này chưa tải được dữ liệu.' : '—'; el.append(p); return; }
+  const chon = document.getElementById('chon-nhom');
+  const nhom = chon ? chon.value : 'chung_cu';
+  const rows = q.data.filter((r) => r.cap === 'quan' && r.nhom === nhom && r.so_tin >= 5 && r.gia_m2_tv != null && r.noi !== '?')
+    .sort((a, b) => d3.descending(a.gia_m2_tv, b.gia_m2_tv)).slice(0, 24);
+  if (!rows.length) { const p = document.createElement('p'); p.className = 'dct-cap'; p.textContent = 'Nhóm này chưa có quận, huyện nào đủ 5 tin.'; el.append(p); return; }
+  const W = Math.max(260, el.clientWidth || 300);
+  const hang = 24, m = {t: 6, r: 56, b: 6};
+  const nhan = (r) => r.noi.replace(/^(Quận|Huyện|Thị xã)\s+/, '');
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Giá rao trung vị theo quận, huyện, triệu đồng/m²');
+  const tmp = svg.append('g');
+  const wNhan = d3.max(rows, (r) => tmp.append('text').text(nhan(r)).node().getComputedTextLength()) || 80;
+  tmp.remove();
+  const l = Math.min(Math.ceil(wNhan) + 10, W * 0.45);
+  const H = m.t + m.b + rows.length * hang;
+  svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.gia_m2_p75 ?? r.gia_m2_tv)]).nice().range([l, W - m.r]);
+  const yb = d3.scaleBand().domain(rows.map((r) => r.noi)).range([m.t, H - m.b]).padding(0.28);
+  const g = svg.append('g').selectAll('g').data(rows).join('g');
+  g.append('text').attr('x', l - 6).attr('y', (r) => yb(r.noi) + yb.bandwidth() / 2).attr('dy', '0.32em').attr('text-anchor', 'end').text(nhan);
+  g.append('line').attr('x1', (r) => x(r.gia_m2_p25 ?? r.gia_m2_tv)).attr('x2', (r) => x(r.gia_m2_p75 ?? r.gia_m2_tv))
+    .attr('y1', (r) => yb(r.noi) + yb.bandwidth() / 2).attr('y2', (r) => yb(r.noi) + yb.bandwidth() / 2)
+    .style('stroke', 'var(--cds-chart-muted)').attr('stroke-width', 6).attr('stroke-linecap', 'round');
+  g.append('rect').attr('x', l).attr('y', (r) => yb(r.noi)).attr('height', yb.bandwidth()).attr('width', (r) => Math.max(1, x(r.gia_m2_tv) - l)).attr('opacity', 0.85).style('fill', dash.colors[0]);
+  g.append('text').attr('x', (r) => Math.max(x(r.gia_m2_tv), x(r.gia_m2_p75 ?? 0)) + 6).attr('y', (r) => yb(r.noi) + yb.bandwidth() / 2).attr('dy', '0.32em')
+    .text((r) => dct.so(r.gia_m2_tv, 1) + ' · ' + r.so_tin + ' tin');
+  const cap = document.createElement('p'); cap.className = 'dct-cap';
+  cap.textContent = 'Cột là giá trung vị; vạch xám phía sau là khoảng giữa (mức 25% tới 75%).';
+  el.append(cap);
+});
+
+window.dctDuAn = {xemHet: false};
+dash.draw('bang-du-an', (tb) => {
+  const q = dash.data('du_an');
+  tb.replaceChildren();
+  if (q.status !== 'ok') { oTrong(tb, 5, q.status === 'error' ? 'Chưa tải được bảng này.' : '—'); return; }
+  const o_tim = document.getElementById('tim-du-an');
+  const tu = (o_tim ? o_tim.value : '').trim().toLowerCase();
+  let rows = q.data.filter((r) => !tu || (r.ten + ' ' + r.quan).toLowerCase().includes(tu));
+  const tong = rows.length;
+  if (!window.dctDuAn.xemHet && !tu) rows = rows.slice(0, 20);
+  if (!rows.length) { oTrong(tb, 5, 'Không có dự án khớp.'); return; }
+  for (const r of rows) {
+    const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.ma_du_an);
+    o(tr, r.ten, 'wrap');
+    o(tr, (r.quan || '').replace(/^(Quận|Huyện)\s+/, ''), 'dct-hep-an');
+    o(tr, dct.so(r.so_tin, 0), 'r');
+    o(tr, dct.so(r.da_ban_giao, 0), 'r dct-hep-an');
+    o(tr, r.gia_m2_tv == null ? '–' : dct.so(r.gia_m2_tv, 1), 'r');
+    tb.append(tr);
+  }
+  if (rows.length < tong) oTrong(tb, 5, 'Đang hiện ' + rows.length + '/' + tong + ' dự án nhiều tin nhất. Bấm "Xem tất cả" hoặc gõ tên để tìm.');
+});
+dash.draw('dem-du-an', (el) => { const q = dash.data('du_an'); el.textContent = q.status === 'ok' ? q.data.length : '—'; });
+
+for (const s of document.querySelectorAll('#chon-nhom')) s.addEventListener('change', () => dash.draw('bieu-do-quan'));
+for (const i of document.querySelectorAll('#tim-du-an')) i.addEventListener('input', () => dash.draw('bang-du-an'));
+for (const b of document.querySelectorAll('#xem-het-du-an')) b.addEventListener('click', () => {
+  window.dctDuAn.xemHet = !window.dctDuAn.xemHet;
+  b.setAttribute('aria-pressed', String(window.dctDuAn.xemHet));
+  dash.draw('bang-du-an');
+});
+})();</script>
+
+<script>(function () {
+/* Đất đấu giá và bảng nguồn. */
+const oTrong = dct.oTrong, o = dct.o;
+window.dctDauGia = {xemHet: false};
+dash.draw('bang-dau-gia', (tb) => {
+  const q = dash.data('dau_gia');
+  tb.replaceChildren();
+  if (q.status !== 'ok') { oTrong(tb, 6, q.status === 'error' ? 'Chưa tải được bảng này.' : '—'); return; }
+  const hn = new Date(); const homNay = hn.getFullYear() + '-' + String(hn.getMonth() + 1).padStart(2, '0') + '-' + String(hn.getDate()).padStart(2, '0');
+  const rows = q.data.filter((r) => r.ngay_dau_gia && r.ngay_dau_gia >= homNay && r.tam_dung === 'không')
+    .sort((a, b) => d3.ascending(a.ngay_dau_gia, b.ngay_dau_gia));
+  const tong = rows.length;
+  const hien = window.dctDauGia.xemHet ? rows : rows.slice(0, 12);
+  if (!rows.length) { oTrong(tb, 6, 'Không có phiên nào sắp diễn ra.'); return; }
+  for (const r of hien) {
+    const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.id);
+    o(tr, dct.ngay(r.ngay_dau_gia));
+    o(tr, r.xa);
+    o(tr, r.so_thua == null ? '—' : dct.so(r.so_thua, 0), 'r');
+    o(tr, r.gia_khoi_diem || 'trong file PDF', 'r dct-hep-an');
+    o(tr, r.don_vi, 'wrap dct-hep-an');
+    const td = o(tr, '');
+    if (/^https:\/\//.test(r.url)) { const a = document.createElement('a'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Mở'; td.append(a); }
+    tb.append(tr);
+  }
+  if (hien.length < tong) oTrong(tb, 6, 'Đang hiện ' + hien.length + '/' + tong + ' phiên gần nhất. Bấm "Xem tất cả phiên".');
+});
+for (const b of document.querySelectorAll('#xem-het-dau-gia')) b.addEventListener('click', () => {
+  window.dctDauGia.xemHet = !window.dctDauGia.xemHet;
+  b.setAttribute('aria-pressed', String(window.dctDauGia.xemHet));
+  dash.draw('bang-dau-gia');
+});
+
+dash.draw('bang-nguon', (tb) => {
+  const q = dash.data('do_tuoi');
+  tb.replaceChildren();
+  if (q.status !== 'ok') { oTrong(tb, 5, q.status === 'error' ? 'Chưa tải được bảng này.' : '—'); return; }
+  const thuTu = {dang_lay: 0, chua_co_bo_lay: 1, cho_de_nghi: 2, tam_dung: 3, khong_dung: 4};
+  const rows = [...q.data].sort((a, b) => (thuTu[a.loai] ?? 9) - (thuTu[b.loai] ?? 9));
+  for (const r of rows) {
+    const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.ma);
+    const td = o(tr, '', 'wrap');
+    if (/^https:\/\//.test(r.url)) { const a = document.createElement('a'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.ten; td.append(a); }
+    else td.textContent = r.ten;
+    o(tr, r.hang);
+    o(tr, r.nhip, 'dct-hep-an');
+    o(tr, r.ky ? dct.ngay(r.ky) : '—');
+    const tdt = o(tr, '');
+    const p = document.createElement('span'); p.className = 'dct-pill'; p.dataset.tt = r.loai === 'dang_lay' ? dct.trangThaiNguon(r.trang_thai) : (r.loai === 'cho_de_nghi' ? 'cho' : 'khong');
+    p.textContent = r.trang_thai; p.title = r.trang_thai; tdt.append(p);
+    tb.append(tr);
+  }
+});
+})();</script>
+
+<script>(function () {
+/* Hợp lưu: hai bảng (nghiêng tăng, nghiêng giảm) 5 phiên × 10 hạng + cột tổng 5 phiên ở cuối, và thẻ lý do
+   của mã đang chọn. Cột tổng là các dòng chiều `tong_tang` / `tong_giam` (từ 04/12/2026).
+   Mã đang chọn mỗi vế nằm trên window.dct.hl (dùng chung giữa các hình vẽ). */
+window.dct = window.dct || {};
+dct.hl = dct.hl || {dang: {tang: null, giam: null}, focus: null};
+dct.hl.THU = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+dct.hl.THU_DAI = ['Chủ nhật', 'thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy'];
+dct.hl.thuSo = (s) => { const d = new Date(String(s).slice(0, 10) + 'T00:00:00'); return isNaN(d) ? -1 : d.getDay(); };
+dct.hl.SO_PHIEN = 5;
+dct.hl.ve = (ve) => {
+  const q = dash.data('hop_luu');
+  const tat = q.status === 'ok' && Array.isArray(q.data) ? q.data : [];
+  const phien = Array.from(new Set(tat.filter((x) => x.chieu === ve).map((x) => x.phien))).sort().reverse().slice(0, dct.hl.SO_PHIEN);
+  const r = tat.filter((x) => x.chieu === ve && phien.includes(x.phien));
+  const tong = tat.filter((x) => x.chieu === 'tong_' + ve && x.phien === phien[0]).sort((a, b) => d3.ascending(a.hang, b.hang));
+  const dem = d3.rollup(r, (v) => new Set(v.map((x) => x.phien)).size, (x) => x.ma);
+  const o = new Map(r.map((x) => [x.phien + '|' + x.hang, x]));
+  return {q, r, phien, dem, o, tong};
+};
+dct.hl.moiNhatCua = (v, ma) => v.r.filter((x) => x.ma === ma).sort((a, b) => d3.descending(a.phien, b.phien))[0];
+dct.hl.dangXem = (ve, v) => {
+  const c = dct.hl.dang[ve];
+  return (c && v.r.find((x) => x.ma === c.ma && x.phien === c.phien)) || (c && dct.hl.moiNhatCua(v, c.ma))
+    || v.r.find((x) => x.phien === v.phien[0] && x.hang === 1) || v.r[0] || null;
+};
+dct.hl.chonMa = (ve, ma, phien, focus) => {
+  dct.hl.dang[ve] = {ma, phien};
+  dct.hl.focus = focus || null;
+  dash.draw('hl-luoi'); dash.draw('hl-chi-tiet'); dash.draw('hl-ben');
+};
+/* Sau khi vẽ lại, trả tiêu điểm bàn phím về đúng nút vừa bấm. */
+dct.hl.giuTieuDiem = (nut) => {
+  if (dct.hl.focus && nut.dataset.hl === dct.hl.focus) { dct.hl.focus = null; requestAnimationFrame(() => nut.focus({preventScroll: true})); }
+};
+dct.hl.muc = (n) => n >= 4 ? 3 : n >= 2 ? 2 : 1;
+dct.hl.coSo = (v) => v !== null && v !== undefined && v !== '' && !isNaN(+v);
+dct.hl.dau = (v, nd) => dct.hl.coSo(v) ? (+v > 0 ? '+' : '') + dct.so(v, nd) : '—';
+dct.hl.lopDau = (v) => !dct.hl.coSo(v) || +v === 0 ? '' : (+v > 0 ? 'duong' : 'am');
+dct.hl.the = (tag, lop, chu) => { const e = document.createElement(tag); if (lop) e.className = lop; if (chu !== undefined) e.textContent = chu; return e; };
+
+dash.draw('hl-phien', (el) => {
+  const q = dash.data('hop_luu');
+  if (q.status !== 'ok') { el.textContent = q.status === 'error' ? 'chưa tải được' : '—'; return; }
+  const p = d3.max(q.data || [], (x) => x.phien);
+  const t = p ? dct.hl.thuSo(p) : -1;
+  el.textContent = p ? dct.ngay(p) + (t >= 0 ? ', ' + dct.hl.THU_DAI[t] : '') : 'chưa có';
+});
+
+dash.draw('hl-ben', (el) => {
+  const ve = el.dataset.ve, v = dct.hl.ve(ve), the = dct.hl.the;
+  el.replaceChildren();
+  if (!v.r.length) { el.textContent = v.q.status === 'loading' ? '—' : ''; return; }
+  const moi = v.r.find((x) => x.phien === v.phien[0]);
+  const ben = Array.from(v.dem, ([ma, n]) => ({ma, n, tb: d3.mean(v.r.filter((x) => x.ma === ma), (x) => x.hang)}))
+    .filter((b) => b.n >= 3).sort((a, b) => d3.descending(a.n, b.n) || d3.ascending(a.tb, b.tb)).slice(0, 3);
+  el.append(the('span', '', (moi && moi.tren ? 'trong rổ ' + moi.tren + ' mã' : '') + (ben.length ? ' · bền nhất:' : '')));
+  for (const b of ben) {
+    const nut = the('button', '', b.ma + ' ' + b.n + '/' + v.phien.length);
+    nut.type = 'button';
+    nut.dataset.hl = 'ben|' + ve + '|' + b.ma;
+    nut.title = b.ma + ': có mặt ' + b.n + '/' + v.phien.length + ' phiên, hạng trung bình ' + dct.so(b.tb, 1);
+    nut.addEventListener('click', () => dct.hl.chonMa(ve, b.ma, dct.hl.moiNhatCua(v, b.ma).phien, nut.dataset.hl));
+    el.append(nut);
+    dct.hl.giuTieuDiem(nut);
+  }
+});
+
+dash.draw('hl-luoi', (el) => {
+  const ve = el.dataset.ve, v = dct.hl.ve(ve), the = dct.hl.the;
+  dct.xongTai(el, v.q);
+  el.replaceChildren();
+  if (v.q.status !== 'ok' || !v.r.length) {
+    el.append(the('p', 'dct-cap', v.q.status === 'error' ? 'Chưa tải được bảng hợp lưu.'
+      : v.q.status === 'ok' ? 'Chưa có số: dự án stock chưa xuất bảng hợp lưu.' : '—'));
+    return;
+  }
+  const chon = dct.hl.dangXem(ve, v);
+  const soHang = d3.max(v.r, (x) => x.hang) || 10;
+  const bang = the('table');
+  bang.setAttribute('aria-label', (ve === 'tang' ? 'Mã nghiêng tăng' : 'Mã nghiêng giảm') + ' theo hạng, ' + v.phien.length + ' phiên, phiên mới nhất bên trái, cột cuối là tổng ' + v.phien.length + ' phiên');
+  const tr0 = the('tr');
+  tr0.append(the('th', 'hang', '#'));
+  v.phien.forEach((p, i) => {
+    const th = the('th', i === 0 ? 'moi' : '', dct.ngayNgan(p));
+    th.scope = 'col';
+    const t = dct.hl.thuSo(p);
+    if (t >= 0) th.append(the('small', '', dct.hl.THU[t]));
+    tr0.append(th);
+  });
+  const nTong = v.tong.length ? (v.tong[0].so_phien || v.phien.length) : v.phien.length;
+  const thTong = the('th', 'tong', 'Tổng');
+  thTong.scope = 'col';
+  thTong.append(the('small', '', nTong + ' phiên'));
+  thTong.title = v.tong.length ? 'Tổng ' + nTong + ' phiên ' + dct.ngayNgan(v.tong[0].cua_so_tu) + '–' + dct.ngayNgan(v.tong[0].cua_so_den)
+    + ': hạng 1 = 10 điểm … hạng 10 = 1 điểm' : 'Chưa có cột tổng';
+  tr0.append(thTong);
+  const dau = the('thead'); dau.append(tr0);
+  const than = the('tbody');
+  for (let h = 1; h <= soHang; h++) {
+    const tr = the('tr');
+    const th = the('th', 'hang', String(h)); th.scope = 'row'; tr.append(th);
+    for (const p of v.phien) {
+      const td = the('td');
+      const x = v.o.get(p + '|' + h);
+      if (x) {
+        const n = v.dem.get(x.ma) || 1;
+        const nut = the('button', 'dct-hl-ma muc-' + dct.hl.muc(n));
+        nut.type = 'button';
+        if (x.trong_ds) nut.classList.add('ds');
+        if (chon && x.ma === chon.ma) nut.classList.add('cung');
+        if (chon && x.khoa === chon.khoa) nut.classList.add('chon');
+        nut.append(the('span', '', x.ma));
+        nut.dataset.ma = x.ma;
+        nut.dataset.hl = ve + '|' + x.khoa;
+        nut.dataset.source = 'hop_luu'; nut.dataset.field = 'ma'; nut.dataset.where = 'khoa=' + x.khoa;
+        const nhan = x.ma + ', hạng ' + x.hang + ', phiên ' + dct.ngayNgan(x.phien) + ', có mặt ' + n + '/' + v.phien.length + ' phiên'
+          + (x.trong_ds ? ', nằm trong danh sách 3 mã cũ' : '');
+        nut.setAttribute('aria-label', nhan);
+        nut.title = nhan;
+        nut.setAttribute('aria-pressed', String(!!(chon && x.khoa === chon.khoa)));
+        nut.addEventListener('click', () => dct.hl.chonMa(ve, x.ma, x.phien, nut.dataset.hl));
+        nut.addEventListener('pointerenter', () => { for (const b of el.querySelectorAll('.dct-hl-ma')) b.classList.toggle('tro', b.dataset.ma === x.ma); });
+        nut.addEventListener('pointerleave', () => { for (const b of el.querySelectorAll('.dct-hl-ma.tro')) b.classList.remove('tro'); });
+        td.append(nut);
+        dct.hl.giuTieuDiem(nut);
+      }
+      tr.append(td);
+    }
+    /* cột tổng ở cuối hàng */
+    const tdT = the('td', 'tong');
+    const y = v.tong.find((t) => t.hang === h);
+    if (y) {
+      const nut = the('button', 'dct-hl-ma tong muc-' + dct.hl.muc(y.so_phien_co || 1));
+      nut.type = 'button';
+      if (y.gui_telegram) nut.classList.add('gui');
+      if (chon && y.ma === chon.ma) nut.classList.add('cung');
+      nut.append(the('span', '', y.ma), the('small', '', y.diem + 'đ'));
+      nut.dataset.ma = y.ma;
+      nut.dataset.hl = ve + '|' + y.khoa;
+      nut.dataset.source = 'hop_luu'; nut.dataset.field = 'ma'; nut.dataset.where = 'khoa=' + y.khoa;
+      const nhan = y.ma + ', hạng ' + y.hang + ' tổng ' + nTong + ' phiên, ' + y.diem + '/' + y.diem_toi_da + ' điểm, có mặt '
+        + y.so_phien_co + '/' + nTong + ' phiên' + (y.gui_telegram ? ', tờ hợp lưu gửi Telegram' : '');
+      nut.setAttribute('aria-label', nhan);
+      nut.title = nhan;
+      nut.addEventListener('click', () => {
+        const m = dct.hl.moiNhatCua(v, y.ma);
+        dct.hl.chonMa(ve, y.ma, m ? m.phien : v.phien[0], nut.dataset.hl);
+      });
+      nut.addEventListener('pointerenter', () => { for (const b of el.querySelectorAll('.dct-hl-ma')) b.classList.toggle('tro', b.dataset.ma === y.ma); });
+      nut.addEventListener('pointerleave', () => { for (const b of el.querySelectorAll('.dct-hl-ma.tro')) b.classList.remove('tro'); });
+      tdT.append(nut);
+      dct.hl.giuTieuDiem(nut);
+    }
+    tr.append(tdT);
+    than.append(tr);
+  }
+  bang.append(dau, than);
+  el.append(bang);
+  if (!v.tong.length) el.append(the('p', 'dct-cap', 'Chưa có cột tổng: dự án stock chưa xuất tổng ' + v.phien.length + ' phiên cho phiên ' + dct.ngayNgan(v.phien[0]) + '.'));
+});
+
+dash.draw('hl-chi-tiet', (el) => {
+  const ve = el.dataset.ve, v = dct.hl.ve(ve), the = dct.hl.the, hl = dct.hl;
+  el.replaceChildren();
+  const x = v.r.length ? hl.dangXem(ve, v) : null;
+  /* Không đặt el.hidden: kiểu trang không chạy lại hình vẽ đang ẩn, nên lượt "đang tải" ẩn thẻ thì thẻ ẩn luôn (lỗi 03/12/2026). */
+  if (!x) { el.append(the('p', 'dct-cap', v.q.status === 'error' ? 'Chưa tải được bảng hợp lưu.' : v.q.status === 'ok' ? 'Chưa có mã nào để xem.' : 'Đang tải…')); return; }
+  const n = v.dem.get(x.ma) || 1;
+  const t = hl.thuSo(x.phien);
+
+  const dau = the('div', 'dau');
+  dau.append(the('p', 'ma', x.ma),
+    the('span', 'dct-cap', 'hạng ' + x.hang + (x.tren ? '/' + x.tren : '') + ' · phiên ' + dct.ngayNgan(x.phien) + (t >= 0 ? ' (' + hl.THU[t] + ')' : '')),
+    the('span', 'dct-pill', 'có mặt ' + n + '/' + v.phien.length + ' phiên'));
+  el.append(dau);
+
+  const tg = v.tong.find((t) => t.ma === x.ma);
+  const nT = v.tong.length ? (v.tong[0].so_phien || v.phien.length) : v.phien.length;
+  el.append(the('p', 'dct-hl-tong', tg
+    ? 'Tổng ' + nT + ' phiên (' + dct.ngayNgan(tg.cua_so_tu) + '–' + dct.ngayNgan(tg.cua_so_den) + '): hạng ' + tg.hang + '/' + v.tong.length
+      + ', ' + tg.diem + '/' + tg.diem_toi_da + ' điểm, có mặt ' + tg.so_phien_co + '/' + nT + ' phiên'
+      + (tg.gui_telegram ? '. Là 1 trong 3 mã tờ hợp lưu gửi Telegram.' : '.')
+    : v.tong.length ? 'Không nằm trong top ' + v.tong.length + ' tổng ' + nT + ' phiên.' : 'Chưa có cột tổng.'));
+
+  const dai = the('div', 'dct-hl-dai');
+  dai.style.gridTemplateColumns = 'repeat(' + Math.max(1, v.phien.length) + ', minmax(0, 1fr))';
+  dai.setAttribute('role', 'group');
+  dai.setAttribute('aria-label', 'Hạng của ' + x.ma + ' qua ' + v.phien.length + ' phiên, phiên mới nhất bên trái');
+  for (const p of v.phien) {
+    const y = v.r.find((r) => r.phien === p && r.ma === x.ma);
+    const nut = the('button', y ? 'co' : '');
+    nut.type = 'button';
+    nut.append(the('b', '', y ? '#' + y.hang : '–'), the('small', '', dct.ngayNgan(p)));
+    nut.dataset.hl = 'dai|' + ve + '|' + p;
+    nut.setAttribute('aria-label', 'Phiên ' + dct.ngayNgan(p) + ': ' + (y ? 'hạng ' + y.hang : 'không có trong top ' + (d3.max(v.r, (r) => r.hang) || 10)));
+    if (!y) nut.disabled = true;
+    else {
+      if (y.khoa === x.khoa) { nut.classList.add('chon'); nut.setAttribute('aria-pressed', 'true'); }
+      else nut.setAttribute('aria-pressed', 'false');
+      nut.addEventListener('click', () => hl.chonMa(ve, x.ma, p, nut.dataset.hl));
+    }
+    dai.append(nut);
+    hl.giuTieuDiem(nut);
+  }
+  el.append(dai);
+
+  const gan = (e, truong) => { e.dataset.source = 'hop_luu'; e.dataset.field = truong; e.dataset.where = 'khoa=' + x.khoa; return e; };
+  const danhSach = (ds, lop, chuPhan) => {
+    const ol = the('ol', lop || '');
+    for (const y of ds) {
+      const li = the('li');
+      const cau = the('p', 'cau');
+      cau.append(the('b', '', y.cau), document.createTextNode(' · ' + y.vi_tri));
+      li.append(cau, the('p', 'mh', y.mo_hinh));
+      if (hl.coSo(y.phan_pct)) {
+        const ph = the('div', 'phan'), ray = the('span', 'ray'), vach = the('span', 'vach');
+        vach.style.width = Math.max(3, Math.min(100, y.phan_pct)) + '%';
+        ray.append(vach);
+        ray.setAttribute('aria-hidden', 'true');
+        ph.append(ray, the('small', '', dct.so(y.phan_pct, 0) + '% ' + chuPhan));
+        li.append(ph);
+      }
+      ol.append(li);
+    }
+    return ol;
+  };
+  if (Array.isArray(x.vi_sao) && x.vi_sao.length) {
+    const vs = the('div', 'dct-hl-vs');
+    vs.append(the('p', 'tieu', 'Vì sao ' + x.ma + ' ở vế ' + (ve === 'tang' ? 'tăng' : 'giảm') + ', phiên ' + dct.ngayNgan(x.phien)));
+    vs.append(gan(the('p', 'dct-cap', x.vi_sao_mo), 'vi_sao_mo'));
+    if (x.vi_sao_dan) vs.append(the('p', 'dan', x.vi_sao_dan));
+    vs.append(gan(danhSach(x.vi_sao, '', 'phần ' + (ve === 'tang' ? 'đẩy điểm lên' : 'kéo dự báo xuống')), 'vi_sao'));
+    if (x.vi_sao_cuoi) vs.append(the('p', 'cuoi', x.vi_sao_cuoi));
+    if (Array.isArray(x.nguoc) && x.nguoc.length) {
+      if (x.nguoc_dan) vs.append(the('p', 'dan', x.nguoc_dan));
+      vs.append(gan(danhSach(x.nguoc, 'nguoc', 'phần kéo ngược'), 'nguoc'));
+    }
+    el.append(vs);
+  } else {
+    el.append(the('p', 'dct-cap', 'Vì sao mô hình xếp ' + x.ma + ' ở đây, phiên ' + dct.ngayNgan(x.phien) + ':'));
+    const ul = gan(the('ul'), 'ly_do');
+    const ly = String(x.ly_do || '').split(String.fromCharCode(10)).filter(Boolean);
+    if (ly.length) for (const d of ly) ul.append(the('li', '', d));
+    else ul.append(the('li', 'dct-muted', 'Dự án stock không ghi lý do cho mã này.'));
+    el.append(ul);
+  }
+  if (x.vi_sao_ds) el.append(gan(the('p', 'dct-hl-tt', x.vi_sao_ds), 'vi_sao_ds'));
+  else if (x.trong_ds) el.append(the('p', 'dct-cap', 'Phiên này ' + x.ma + ' nằm trong danh sách 3 mã cũ của tờ hợp lưu (chấm nhỏ ở góc ô), danh sách không còn gửi Telegram.'));
+  if (x.vi_sao_canh_bao) el.append(gan(the('p', 'dct-hl-canh', x.vi_sao_canh_bao), 'vi_sao_canh_bao'));
+
+  const dl = the('dl', 'dct-hl-so');
+  const o = (ten, gt, truong, lop) => {
+    const d = the('div'); const dd = the('dd', lop || '', gt);
+    dd.dataset.source = 'hop_luu'; dd.dataset.field = truong; dd.dataset.where = 'khoa=' + x.khoa;
+    d.append(the('dt', '', ten), dd); dl.append(d);
+  };
+  o('Giá đóng cửa', hl.coSo(x.gia) ? dct.so(x.gia, 0) + ' đ' : '—', 'gia');
+  o('5 phiên qua', hl.coSo(x.ret5_pct) ? hl.dau(x.ret5_pct, 1) + '%' : '—', 'ret5_pct', hl.lopDau(x.ret5_pct));
+  o('20 phiên qua', hl.coSo(x.ret20_pct) ? hl.dau(x.ret20_pct, 1) + '%' : '—', 'ret20_pct', hl.lopDau(x.ret20_pct));
+  o('Giao dịch trung vị 20 phiên', hl.coSo(x.gtgd20_ty) ? dct.so(x.gtgd20_ty, 1) + ' tỷ' : '—', 'gtgd20_ty');
+  o('Khối ngoại ròng 20 phiên', hl.coSo(x.khoi_ngoai_20_ty) ? hl.dau(x.khoi_ngoai_20_ty, 1) + ' tỷ' : 'chưa có số', 'khoi_ngoai_20_ty', hl.lopDau(x.khoi_ngoai_20_ty));
+  el.append(dl);
+
+  let tin;
+  if (x.khong_nguon_tin) tin = 'Mã ngoài HOSE: máy không có nguồn tin cho mã này, nên không biết mã có tin xấu hay không.';
+  else if (x.tin) {
+    tin = 'Tin quan trọng gần nhất trên HOSE' + (x.tin_phien ? ' (phiên ' + dct.ngayNgan(x.tin_phien) + ')' : '') + ': “' + x.tin + '”'
+      + (hl.coSo(x.tin_phan_ung_pct) ? ', giá phiên đầu biết tin ' + hl.dau(x.tin_phan_ung_pct, 1) + '% so với rổ' : '') + '.';
+    if (x.tin_xau) tin += ve === 'giam' ? ' Máy coi là tin xấu còn hiệu lực, nên mã được xếp lên trước ở vế giảm.' : ' Máy coi là tin xấu còn hiệu lực.';
+  } else tin = 'Không có tin quan trọng nào trên HOSE trong 20 phiên tính tới phiên này.';
+  if (x.vi_sao_tin) tin += ' ' + x.vi_sao_tin;
+  const pt = the('p', 'dct-cap', tin);
+  pt.dataset.source = 'hop_luu'; pt.dataset.field = 'tin'; pt.dataset.where = 'khoa=' + x.khoa;
+  el.append(pt);
+});
+
+/* Đọc kèm mỗi vế: trạng thái dòng tiền thị trường, lịch sử danh sách 3 mã, lưu ý (nguồn hop_luu_to).
+   Mở hay đóng thì nhớ trên dct.hl.moKem để lần vẽ lại không đóng mất. */
+dct.hl.moKem = dct.hl.moKem || {};
+dash.draw('hl-doc-kem', (el) => {
+  const ve = el.dataset.ve, the = dct.hl.the;
+  const q = dash.data('hop_luu_to');
+  el.replaceChildren();
+  const r = q.status === 'ok' && Array.isArray(q.data) ? q.data.find((x) => x.chieu === ve) : null;
+  if (!r) {
+    el.append(the('p', 'dct-cap', q.status === 'error' ? 'Chưa tải được phần đọc kèm.'
+      : q.status === 'ok' ? 'Chưa có phần đọc kèm: dự án stock chưa xuất file tổng hợp.' : '—'));
+    return;
+  }
+  const d = the('details');
+  d.open = !!dct.hl.moKem[ve];
+  d.addEventListener('toggle', () => { dct.hl.moKem[ve] = d.open; });
+  const m = /: (THẤP|TRUNG BÌNH|CAO)/.exec((r.thi_truong || [])[0] || '');
+  d.append(the('summary', '', 'Đọc kèm vế ' + (ve === 'tang' ? 'tăng' : 'giảm') + ' (phiên ' + dct.ngayNgan(r.phien) + ')'
+    + (m ? ': dòng tiền thị trường ' + m[1] : '') + ', lịch sử, lưu ý'));
+  const nhom = (tieu, ds, truong) => {
+    if (!Array.isArray(ds) || !ds.length) return;
+    d.append(the('h4', '', tieu));
+    const ul = the('ul');
+    ul.dataset.source = 'hop_luu_to'; ul.dataset.field = truong; ul.dataset.where = 'chieu=' + ve;
+    for (const c of ds) ul.append(the('li', '', c));
+    d.append(ul);
+  };
+  nhom('Dòng tiền thị trường', r.thi_truong, 'thi_truong');
+  nhom('Lịch sử của danh sách 3 mã', r.bang_chung, 'bang_chung');
+  nhom('Lưu ý', r.luu_y, 'luu_y');
+  el.append(d);
+});
+})();</script>
+
+<script>(function () {
+/* Đọc hành động mua bán (dự án stock, 11/12/2026): nhịp đã chạy, đang gom, đang bán dần.
+   Chữ đọc do stock viết (doc_lenh.py); trang chỉ xếp và hiện. Phiên mới nhất có đủ chi tiết, các phiên trước
+   chỉ để đếm "có mặt mấy phiên" và nói phiên trước mã đó ở nhóm nào. Trạng thái dùng chung nằm trên window.dct.dl. */
+window.dct = window.dct || {};
+dct.dl = dct.dl || {mo: new Set(), xemHet: {gom: false, ban_dan: false}};
+dct.dl.HIEN_GOM = 5;
+/* Hình vẽ lỗi thì hiện chữ lỗi ngay tại chỗ (11/12/2026: một lỗi trong mục này từng làm cả trang không hiện). */
+dct.dl.an = (ten, fn) => (el) => {
+  try { fn(el); } catch (e) {
+    el.classList.remove('dash-skeleton');
+    el.replaceChildren(dct.dl.the('p', 'dct-cap', 'Không vẽ được phần này (' + ten + '): ' + String((e && e.message) || e)));
+  }
+};
+/* Trang thật có thể đưa cột danh sách tới dưới dạng chữ JSON, và đúng/sai, số dưới dạng chữ (11/12/2026: mục này
+   gọi .map trên chữ nên không vẽ được). Mọi dòng đi qua dct.dl.chuan một lần lúc đọc; phần vẽ chỉ đọc dòng đã chuẩn. */
+dct.dl.ds = (v) => {
+  if (Array.isArray(v)) return v;
+  if (typeof v === 'string' && /^\s*\[/.test(v)) { try { const a = JSON.parse(v); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  return [];
+};
+dct.dl.co = (v) => v === true || v === 1 || v === 'true' || v === '1';
+dct.dl.dongBang = (r) => ({...r, trong_nhip: dct.dl.co(r.trong_nhip), tran: dct.dl.co(r.tran), san: dct.dl.co(r.san),
+  thoa_thuan: dct.dl.co(r.thoa_thuan)});
+dct.dl.chuan = (x) => ({...x, moi_nhat: dct.dl.co(x.moi_nhat), gui_telegram: dct.dl.co(x.gui_telegram),
+  mau_thuan: dct.dl.co(x.mau_thuan), thu_tu: +x.thu_tu, co_mat: +x.co_mat, so_phien_xet: +x.so_phien_xet,
+  phieu: dct.dl.ds(x.phieu).map((p) => ({...p, phieu: +p.phieu})), dong: dct.dl.ds(x.dong).map(String),
+  bang: dct.dl.ds(x.bang).map(dct.dl.dongBang), truoc_do: dct.dl.ds(x.truoc_do), tt_ngay: dct.dl.ds(x.tt_ngay).map(String)});
+dct.dl.chuanPhien = (p) => ({...p, gom_co: dct.dl.co(p.gom_co), ma_nhip_khong_doc: dct.dl.ds(p.ma_nhip_khong_doc).map(String)});
+/* Ngưỡng nằm ở các cột ng_<tên> (không để cột nào là đối tượng lồng). */
+dct.dl.nguong = (p) => { const n = {}; for (const k of Object.keys(p || {})) if (k.startsWith('ng_')) n[k.slice(3)] = p[k]; return n; };
+dct.dl.the = (tag, lop, chu) => { const e = document.createElement(tag); if (lop) e.className = lop; if (chu !== undefined && chu !== null) e.textContent = chu; return e; };
+dct.dl.coSo = (v) => v !== null && v !== undefined && v !== '' && !isNaN(+v);
+dct.dl.dau = (v, nd) => dct.dl.coSo(v) ? (+v > 0 ? '+' : '') + dct.so(v, nd) : '—';
+dct.dl.lop = (v) => !dct.dl.coSo(v) || +v === 0 ? '' : (+v > 0 ? 'duong' : 'am');
+dct.dl.rows = () => { const q = dash.data('doc_lenh'); return {q, r: q.status === 'ok' && Array.isArray(q.data) ? q.data.map(dct.dl.chuan) : []}; };
+dct.dl.phien = () => {
+  const q = dash.data('doc_lenh_phien');
+  const r = q.status === 'ok' && Array.isArray(q.data) ? q.data : [];
+  const p = r.slice().sort((a, b) => d3.descending(a.phien, b.phien))[0];
+  return {q, p: p ? dct.dl.chuanPhien(p) : null};
+};
+dct.dl.TEN = {gom: 'đang gom', ban_dan: 'đang bán dần'};
+dct.dl.truocDo = (x) => x.loai === 'nhip'
+  ? 'nhịp ' + (x.chieu === 'tang' ? 'tăng' : 'giảm') + ' ' + x.so_phien + ' phiên ' + dct.dl.dau(x.pct, 1) + '%'
+  : (dct.dl.TEN[x.loai] || x.loai);
+dct.dl.rong = (el, q, chu) => {
+  el.append(dct.dl.the('p', 'dct-cap', q.status === 'error' ? 'Chưa tải được bảng đọc hành động mua bán.'
+    : q.status === 'ok' ? chu : '—'));
+};
+dct.dl.phieu = (ds) => {
+  const ul = dct.dl.the('ul', 'dct-dl-phieu');
+  ul.setAttribute('aria-label', 'Phiếu từng lớp');
+  for (const p of ds || []) {
+    const li = dct.dl.the('li', p.phieu > 0 ? 'mua' : p.phieu < 0 ? 'ban' : '');
+    li.append(p.lop + ' ', dct.dl.the('b', '', p.phieu > 0 ? 'MUA' : p.phieu < 0 ? 'BÁN' : 'trung tính'));
+    ul.append(li);
+  }
+  return ul;
+};
+/* "20 phiên trước nhịp: giá ... → kết luận": phần sau mũi tên in đậm. */
+dct.dl.cauMuiTen = (s, dauCau) => {
+  const p = dct.dl.the('p', 'dct-cap'), i = s.indexOf('→');
+  if (dauCau) p.append(dauCau);
+  if (i < 0) { p.append(s); return p; }
+  p.append(s.slice(0, i).trim() + ' → ', dct.dl.the('b', '', s.slice(i + 1).trim()));
+  return p;
+};
+dct.dl.cacPhienTruoc = (x) => (x.truoc_do && x.truoc_do.length)
+  ? dct.dl.the('p', 'dct-cap', 'Các phiên trước: ' + x.truoc_do.map((y) => dct.ngayNgan(y.phien) + ' ' + dct.dl.truocDo(y)).join(' · '))
+  : null;
+dct.dl.bang = (b) => {
+  const t = dct.dl.the, w = t('div', 'dct-dl-bang'), tb = t('table');
+  tb.setAttribute('aria-label', 'Từng phiên, cũ tới mới; phiên thuộc nhịp được tô nền');
+  const h = t('tr');
+  for (const [chu, tieu] of [['Phiên', ''], ['Giá', 'giá đóng cửa, đồng'], ['%', 'thay đổi trong phiên'],
+    ['GT tỷ', 'giá trị khớp lệnh, tỷ đồng'], ['Mua CĐ', 'tỷ lệ mua chủ động, %'], ['Lệnh lớn', 'lệnh lớn ròng, tỷ đồng'],
+    ['Cỡ lệnh', 'khối lượng trung bình một lệnh mua so với một lệnh bán (CafeF)'],
+    ['Đóng', 'vị trí đóng cửa trong biên độ phiên: 0 sát đáy, 1 sát đỉnh'], ['KN', 'khối ngoại ròng, tỷ đồng']]) {
+    const th = t('th', '', chu); if (tieu) th.title = tieu; h.append(th);
+  }
+  const thead = t('thead'); thead.append(h); tb.append(thead);
+  const body = t('tbody');
+  for (const r of b) {
+    const tr = t('tr', r.trong_nhip ? 'nhip' : '');
+    const ghi = [r.tran ? 'trần' : '', r.san ? 'sàn' : '', r.thoa_thuan ? 'TT' : ''].filter(Boolean).join(' ');
+    const ngay = t('td', '', dct.ngayNgan(r.ngay));
+    if (ghi) { const g = t('small', '', ghi); if (r.thoa_thuan) g.title = 'có giao dịch thỏa thuận lớn'; ngay.append(g); }
+    tr.append(ngay);
+    const cot = [[dct.so(r.gia, 0)], [dct.dl.dau(r.ret, 1), r.ret], [dct.so(r.gt_ty, (+r.gt_ty >= 10) ? 0 : 1)],
+      [dct.so(r.ty_mua_cd, 0)], [dct.dl.dau(r.lon_rong, 1), r.lon_rong], [dct.so(r.ty_tb, 2)], [dct.so(r.vi_tri, 2)],
+      [dct.dl.dau(r.nn_rong, 1), r.nn_rong]];
+    for (const [chu, so] of cot) tr.append(t('td', so === undefined ? '' : dct.dl.lop(so), chu));
+    body.append(tr);
+  }
+  tb.append(body); w.append(tb);
+  return w;
+};
+dct.dl.chiTiet = (x, tieuDe, noiDung) => {
+  const d = dct.dl.the('details');
+  d.open = dct.dl.mo.has(x.khoa);
+  d.addEventListener('toggle', () => { if (d.open) dct.dl.mo.add(x.khoa); else dct.dl.mo.delete(x.khoa); });
+  d.append(dct.dl.the('summary', '', tieuDe), ...noiDung);
+  return d;
+};
+dct.dl.theNhip = (x) => {
+  const t = dct.dl.the, c = t('div', 'dct-dl-the' + (x.gui_telegram ? ' gui' : ''));
+  const dau = t('div', 'dau');
+  dau.append(t('h4', 'ma', x.ma), t('span', 'pct ' + dct.dl.lop(x.pct), dct.dl.dau(x.pct, 1) + '%'),
+    t('span', 'dct-cap', x.so_phien + ' phiên · ' + dct.ngayNgan(x.tu) + '–' + dct.ngayNgan(x.den) + ' · '
+      + dct.so(x.gia_dau, 0) + ' → ' + dct.so(x.gia_cuoi, 0)));
+  if (x.gui_telegram) dau.append(t('span', 'tag', 'Telegram'));
+  c.append(dau, t('p', 'tieu', x.tieu_de));
+  if (x.phieu && x.phieu.length) c.append(dct.dl.phieu(x.phieu));
+  if (x.mau_thuan) c.append(t('p', 'dct-cap dct-dl-canh', 'Các lớp mâu thuẫn nhau: đọc kỹ từng dòng bên dưới.'));
+  if (x.so_gon) c.append(t('p', 'dct-cap', x.so_gon));
+  if (x.truoc_nhip) c.append(dct.dl.cauMuiTen(x.truoc_nhip));
+  if (x.tt_ngay && x.tt_ngay.length) c.append(t('p', 'dct-cap dct-dl-canh', 'Phiên ' + x.tt_ngay.join(', ')
+    + ' có thỏa thuận lớn: khối ngoại, tự doanh phiên đó là đổi chủ ngoài sổ lệnh, stock đã bỏ khỏi phiếu.'));
+  const truoc = dct.dl.cacPhienTruoc(x);
+  if (truoc) c.append(truoc);
+  const ul = t('ul');
+  for (const s of x.dong || []) ul.append(t('li', /^\s/.test(s) ? 'phu' : '', s.trim()));
+  const noi = [ul];
+  if (x.bang && x.bang.length) noi.push(dct.dl.bang(x.bang));
+  c.append(dct.dl.chiTiet(x, 'Đọc từng lớp và bảng từng phiên', noi));
+  return c;
+};
+dct.dl.theGom = (x) => {
+  const t = dct.dl.the, c = t('div', 'dct-dl-the' + (x.gui_telegram ? ' gui' : ''));
+  const dau = t('div', 'dau');
+  dau.append(t('h4', 'ma', x.ma), t('span', 'dct-cap', 'giá ' + (x.so_phien || '') + ' phiên ' + dct.dl.dau(x.pct, 1) + '% ('
+    + dct.so(x.gia_dau, 0) + ' → ' + dct.so(x.gia_cuoi, 0) + ')'
+    + (dct.dl.coSo(x.gt_x) ? ', thanh khoản ×' + dct.so(x.gt_x, 2) + ' nền' : '')));
+  if (x.so_phien_xet > 1) dau.append(t('span', 'dct-cap', 'có mặt ' + x.co_mat + '/' + x.so_phien_xet + ' phiên'));
+  if (x.gui_telegram) dau.append(t('span', 'tag', 'Telegram'));
+  c.append(dau);
+  if (x.phieu && x.phieu.length) c.append(dct.dl.phieu(x.phieu));
+  for (const s of x.dong || []) {
+    if (/^Phiếu:/.test(s) || /thỏa thuận lớn/.test(s)) continue;   // phiếu đã thành nhãn; thỏa thuận in riêng dưới
+    const canh = /^⚠️/.test(s);
+    c.append(t('p', 'dct-cap' + (canh ? ' dct-dl-canh' : ''), s.replace(/^⚠️\s*/, '')));
+  }
+  if (x.tt_ngay && x.tt_ngay.length) c.append(t('p', 'dct-cap dct-dl-canh', 'Phiên ' + x.tt_ngay.join(', ')
+    + ' có thỏa thuận lớn: đã bỏ khỏi phần khối ngoại, tự doanh.'));
+  const truoc = dct.dl.cacPhienTruoc(x);
+  if (truoc) c.append(truoc);
+  return c;
+};
+
+dash.draw('dl-dau', dct.dl.an('dl-dau', (el) => {
+  const {q, p} = dct.dl.phien();
+  if (!p) { el.textContent = q.status === 'error' ? 'Chưa tải được bảng đọc hành động mua bán.' : q.status === 'ok' ? 'Chưa có số: dự án stock chưa xuất bản đọc (lượt 17:10).' : '—'; return; }
+  const ng = dct.dl.nguong(p);
+  const thu = dct.hl && dct.hl.thuSo ? dct.hl.thuSo(p.phien) : -1;
+  el.textContent = 'Phiên ' + dct.ngay(p.phien) + (thu >= 0 && dct.hl.THU_DAI ? ', ' + dct.hl.THU_DAI[thu] : '')
+    + '. Stock quét ' + (p.so_ro ?? '?') + ' mã có giá trị giao dịch trung vị 20 phiên từ ' + dct.so(ng.gtgd20_ty ?? 5, 0)
+    + ' tỷ đồng' + (p.luc ? ', đọc lúc ' + p.luc.slice(11, 16) + ' ngày ' + dct.ngayNgan(p.luc.slice(0, 10)) : '') + '.'
+    + (p.luoc ? ' ' + p.luoc + ' mã không qua cổng tuân thủ nên không hiện.' : '');
+}));
+
+dash.draw('dl-nhip-dau', dct.dl.an('dl-nhip-dau', (el) => {
+  const {p} = dct.dl.phien();
+  if (!p) { el.textContent = '—'; return; }
+  const ng = dct.dl.nguong(p);
+  el.textContent = 'Mã vừa tăng hoặc giảm liền từ ' + (ng.quet_phien ?? 3) + ' phiên và ' + dct.so(ng.quet_pct ?? 5, 0)
+    + '% trở lên, tính tới phiên vừa đóng. Mỗi lớp so với ' + (ng.phien_nen ?? 20) + ' phiên ngay trước nhịp. Phiên này: '
+    + (p.dem_nhip ?? 0) + ' mã' + (p.ma_nhip_khong_doc && p.ma_nhip_khong_doc.length
+      ? ' (thêm ' + p.ma_nhip_khong_doc.length + ' mã có nhịp nhưng stock không đọc: ' + p.ma_nhip_khong_doc.join(', ') + ')' : '') + '.';
+}));
+
+dash.draw('dl-gom-dau', dct.dl.an('dl-gom-dau', (el) => {
+  const {p} = dct.dl.phien();
+  if (!p) { el.textContent = '—'; return; }
+  const ng = dct.dl.nguong(p);
+  if (!p.gom_co) { el.textContent = 'Phiên này stock không quét được phần gom, bán dần' + (p.gom_loi ? ' (' + p.gom_loi + ')' : '') + '.'; return; }
+  el.textContent = 'Giá đi ngang ' + (ng.gom_phien ?? 15) + ' phiên (trong ±' + dct.so(ng.gom_ngang_pct ?? 6, 0)
+    + '%, không phiên nào chạm biên độ) nhưng hành động mua bán nghiêng hẳn một phía; mã đang có nhịp ở trên không xét. Xét '
+    + (p.so_ngang ?? '?') + '/' + (p.so_ro ?? '?') + ' mã đi ngang: ' + (p.dem_gom ?? 0) + ' mã đang gom, '
+    + (p.dem_ban_dan ?? 0) + ' mã đang bán dần.';
+}));
+
+dash.draw('dl-dem', dct.dl.an('dl-dem', (el) => {
+  const {r} = dct.dl.rows(), loai = el.dataset.loai, chieu = el.dataset.chieu;
+  const n = r.filter((x) => x.moi_nhat && x.loai === loai && (!chieu || x.chieu === chieu)).length;
+  el.textContent = r.length ? n + ' mã' : '—';
+}));
+
+dash.draw('dl-nhip', dct.dl.an('dl-nhip', (el) => {
+  const {q, r} = dct.dl.rows(), chieu = el.dataset.chieu;
+  dct.xongTai(el, q);
+  el.replaceChildren();
+  const ds = r.filter((x) => x.moi_nhat && x.loai === 'nhip' && x.chieu === chieu).sort((a, b) => d3.ascending(a.thu_tu, b.thu_tu));
+  if (!ds.length) {
+    dct.dl.rong(el, q, r.length ? 'Phiên này không mã nào ' + (chieu === 'tang' ? 'tăng' : 'giảm') + ' đủ dài để đọc.'
+      : 'Chưa có số: dự án stock chưa xuất bản đọc (lượt 17:10).');
+    return;
+  }
+  for (const x of ds) el.append(dct.dl.theNhip(x));
+}));
+
+dash.draw('dl-gom', dct.dl.an('dl-gom', (el) => {
+  const {q, r} = dct.dl.rows(), loai = el.dataset.loai, {p} = dct.dl.phien();
+  dct.xongTai(el, q);
+  el.replaceChildren();
+  const ds = r.filter((x) => x.moi_nhat && x.loai === loai).sort((a, b) => d3.ascending(a.thu_tu, b.thu_tu));
+  if (!ds.length) {
+    dct.dl.rong(el, q, !r.length ? 'Chưa có số: dự án stock chưa xuất bản đọc (lượt 17:10).'
+      : p && !p.gom_co ? 'Không quét được phiên này.' : 'Phiên này không mã đi ngang nào ' + dct.dl.TEN[loai] + ' rõ.');
+    return;
+  }
+  const het = dct.dl.xemHet[loai], hien = het ? ds : ds.slice(0, dct.dl.HIEN_GOM);
+  for (const x of hien) el.append(dct.dl.theGom(x));
+  if (ds.length > dct.dl.HIEN_GOM) {
+    const b = dct.dl.the('button', 'dct-btn dct-dl-nut', het ? 'Thu gọn' : 'Xem tất cả ' + ds.length + ' mã');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(het));
+    b.addEventListener('click', () => { dct.dl.xemHet[loai] = !dct.dl.xemHet[loai]; dash.draw('dl-gom'); });
+    el.append(b);
+  }
+}));
+
+/* Cách đọc: ngưỡng lấy từ file của stock (doc_lenh_phien.nguong), không gắn cứng ở trang. */
+dash.draw('dl-cach-doc', dct.dl.an('dl-cach-doc', (el) => {
+  const {q, p} = dct.dl.phien(), t = dct.dl.the, d = t('details');
+  d.open = !!dct.dl.moCachDoc;
+  d.addEventListener('toggle', () => { dct.dl.moCachDoc = d.open; });
+  d.append(t('summary', '', 'Cách stock đọc (đọc trước khi dùng)'));
+  el.replaceChildren(d);
+  if (!p) { d.append(t('p', 'dct-cap', q.status === 'error' ? 'Chưa tải được.' : '—')); return; }
+  const n = dct.dl.nguong(p), s = (k, d, nd) => dct.so(n[k] ?? d, nd ?? 0);
+  const muc = (tieu, dong) => { d.append(t('h4', '', tieu)); const ul = t('ul'); for (const x of dong) ul.append(t('li', '', x)); d.append(ul); };
+  muc('Nhịp đã chạy', [
+    'Nhịp là chuỗi phiên cùng chiều kết thúc ở phiên vừa đóng, tối đa ' + s('nhip_toi_da', 20) + ' phiên; phiên dao động dưới 0,3% không cắt nhịp.',
+    'Mọi lớp so với ' + s('phien_nen', 20) + ' phiên ngay trước nhịp (nền).',
+    'Mua, bán chủ động: tỷ lệ mua chủ động lệch nền từ ' + s('lech_cd', 5) + ' điểm (tick khớp lệnh KBS, có từ 11/11/2026).',
+    'Lệnh lớn: mua ròng hoặc bán ròng từ ' + s('lon_pct', 2) + '% giá trị khớp chủ động; lệnh lớn theo ngưỡng của chính mã.',
+    'Cỡ lệnh đặt (CafeF): khối lượng một lệnh mua so với một lệnh bán, lệch nền từ khoảng ' + dct.so(100 * (Math.exp(n.tb_log ?? 0.1) - 1), 0) + '%.',
+    'Đóng cửa: vị trí đóng cửa trung bình từ ' + s('vi_tri_mua', 0.65, 2) + ' (sát đỉnh phiên) là MUA, tới ' + s('vi_tri_ban', 0.35, 2) + ' (sát đáy) là BÁN.',
+    'Khối ngoại và tự doanh: ròng trên sổ từ ' + s('tc_pct', 3) + '% giá trị khớp. Phiên có khối lượng khối ngoại hoặc tự doanh lớn hơn ' + s('thoa_thuan_x', 2.05, 2) + ' lần khối lượng khớp là có thỏa thuận: bỏ khỏi phiếu.',
+    'Sổ lệnh chờ: chênh lệch lệnh chờ mua và bán (OBI) lệch nền từ ' + s('obi_lech', 0.1, 1) + ' (có từ 11/12/2026). Tường mua bị rút nhiều hơn tường bán từ ' + s('rut_lech', 3) + ' lần là một phiếu BÁN.',
+    'Tiêu đề mạnh cần tổng phiếu lệch từ 2; lệch 1 phiếu là "hơi nghiêng". Chữ "tiền lớn" chỉ dùng khi lớp lệnh lớn nói vậy.',
+    'Giá khóa ở trần hoặc sàn từ nửa nhịp: bỏ ba lớp chủ động, lệnh lớn, đóng cửa, vì mỗi lệnh khớp chỉ là bên kia nhận hàng ở giá khóa.',
+  ]);
+  muc('Đang gom, đang bán dần', [
+    'Giá đi ngang ' + s('gom_phien', 15) + ' phiên (trong ±' + s('gom_ngang_pct', 6) + '%, không phiên nào biến động từ ' + s('khoa_pct', 6.5, 1) + '%). Bốn lớp bỏ phiếu: lệnh lớn ròng từ ' + s('gom_lon_pct', 3) + '% giá trị khớp chủ động; cỡ lệnh đặt so với ' + s('gom_nen_dl', 60) + ' phiên trước của chính mã; khối ngoại và tự doanh trên sổ từ ' + s('gom_tc_pct', 3) + '% giá trị khớp; đóng cửa trung bình từ ' + s('gom_vi_tri_mua', 0.6, 1) + ' hoặc tới ' + s('gom_vi_tri_ban', 0.4, 1) + '.',
+    'Đang gom: tổng phiếu từ +2 và ít nhất một lớp tiền (lệnh lớn hoặc cỡ lệnh) nghiêng mua. Khối ngoại và đóng cửa một mình không đủ. Đang bán dần ngược lại.',
+    'Tỷ lệ mua chủ động không bỏ phiếu ở phần này: giá đứng yên mà mua chủ động nhiều có thể là người mua sốt ruột, cũng có thể là người bán treo khối lớn nhận hết. Chỉ khi mua chủ động từ ' + s('ghim_cd', 75) + '% (hoặc tới ' + dct.so(100 - (n.ghim_cd ?? 75), 0) + '%) mà giá không đi thì đọc thành mẫu "giá bị ghim"; mẫu này trái chiều với phiếu thì in dòng "Nhưng" và mã xếp cuối.',
+  ]);
+  muc('Giới hạn', [
+    'Đây là mô tả dòng lệnh đã xảy ra, không phải dự báo. Chưa đo được nhịp "có lực mua thật" có đi tiếp hơn nhịp "cung cạn" hay không; stock ghi sổ từng bản đọc để chấm sau.',
+    'Không biết ai đặt lệnh. "Tiền lớn" là lệnh khớp lớn theo ngưỡng của chính mã; phần còn lại gọi là nhỏ lẻ.',
+    'Sổ mua bán chủ động có từ 11/11/2026, sổ lệnh chờ từ 11/12/2026: nhịp hay nền dài hơn số phiên đã ghi thì thiếu lớp đó.',
+    'Ngưỡng là quy ước đặt trước, không tối ưu trên dữ liệu.',
+    (p.mien_tru || '').replace(/\s*Chi tiết từng phiên:.*$/, ''),
+  ].filter(Boolean));
+}));
+})();</script>
+
+</main>
+</body>
+</html>
