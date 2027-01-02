@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dòng chảy tiền</title>
+<meta name="description" content="Nghiên cứu cá nhân về thị trường chứng khoán Việt Nam: hai tờ hợp lưu chạy song song và các yếu tố đang dùng để chấm. Không phải khuyến nghị.">
+<meta name="color-scheme" content="light dark">
+<meta name="ban" content="45bb56d72b">
+<style>
+/* Vỏ trang tĩnh (trang/khung.html): các biến màu, cỡ chữ, khoảng cách mà trang/index.html dùng (trước đây do khung
+   "Data" của claude.ai cấp), nền sáng/tối theo máy người xem. Nội dung và kiểu riêng của trang nằm ở trang/index.html. */
+:root {
+  color-scheme: light dark;
+  --color-bg: #faf9f5; --color-panel: #ffffff; --color-fg: #1f1e1d; --color-fg-muted: #6b6963;
+  --color-border-line: #e2dfd6; --color-ok: #2f7d4e; --color-bad: #c2412d; --color-warn: #b7791f; --color-link: #2a5f9e;
+  --mau-1: #2f6fb3; --mau-2: #d4782f; --mau-3: #2f8f74; --mau-4: #8a5cb8; --mau-5: #b8455d; --mau-6: #7c8a2e;
+  --cds-chart-grid: #ebe9e2; --cds-chart-axis: #cfccc2; --cds-chart-reference: #8a877f; --cds-chart-muted: #b3b0a6;
+  --cds-shadow-popover: 0 6px 24px rgba(20, 20, 19, 0.14);
+  --sk-1: #eeece5; --sk-2: #f7f6f1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #1c1b1a; --color-panel: #262624; --color-fg: #ecebe6; --color-fg-muted: #a8a59c;
+    --color-border-line: #3b3a36; --color-ok: #5fbf85; --color-bad: #ef7461; --color-warn: #e3b04b; --color-link: #8fb8ee;
+    --mau-1: #6ea8e8; --mau-2: #f0a060; --mau-3: #5cc4a5; --mau-4: #b493e0; --mau-5: #e47d92; --mau-6: #b6c35a;
+    --cds-chart-grid: #2f2e2b; --cds-chart-axis: #4a4843; --cds-chart-reference: #8f8c84; --cds-chart-muted: #6b6963;
+    --cds-shadow-popover: 0 6px 24px rgba(0, 0, 0, 0.5);
+    --sk-1: #2a2927; --sk-2: #34332f;
+  }
+}
+:root {
+  --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-anthropic-serif: Georgia, "Noto Serif", "Times New Roman", serif;
+  --cds-font-size-caption: 13px; --cds-font-size-body: 16px; --cds-font-size-heading: 20px; --cds-font-size-title: 30px;
+  --cds-font-weight-medium: 600;
+  --cds-gap-sm: 8px; --cds-gap-md: 16px; --cds-gap-lg: 24px; --cds-gap-xl: 40px; --cds-pad-md: 14px; --cds-radius: 10px;
+  --cds-text-secondary: var(--color-fg-muted); --cds-border: var(--color-border-line); --cds-surface-popover: var(--color-panel);
+  --cds-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); --cds-dur-slow: 320ms;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--color-bg); color: var(--color-fg); font: 16px/1.5 var(--font-anthropic-sans); overflow-x: clip; }
+a { color: var(--color-link); }
+.khung { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
+@media (max-width: 600px) {
+  .khung { padding: 18px 12px 48px; }
+  .khung .dct-input, .khung .dash-select { font-size: 16px; }   /* dưới 16px thì iPhone phóng to khi chạm ô nhập */
+}
+.dash-select { font: inherit; font-size: var(--cds-font-size-caption); padding: 6px 10px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); max-width: 100%; }
+.dash-skeleton { min-height: 1.2em; border-radius: 6px; color: transparent; background: linear-gradient(90deg, var(--sk-1) 25%, var(--sk-2) 50%, var(--sk-1) 75%); background-size: 200% 100%; }
+.dct-kpi .gt.dash-skeleton { min-height: 1.15em; width: 60%; }
+@media (prefers-reduced-motion: no-preference) {
+  .dash-skeleton { animation: dash-sk 1.4s ease-in-out infinite; }
+}
+@keyframes dash-sk { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+[data-source="chi_so"][data-where] { cursor: pointer; }
+[data-source="chi_so"][data-where]:hover { text-decoration: underline dotted; text-underline-offset: 3px; }
+a [data-source="chi_so"][data-where] { cursor: inherit; }
+.dash-nguon { position: absolute; z-index: 10; display: flex; flex-direction: column; gap: 4px; max-width: min(340px, calc(100vw - 16px)); padding: 10px 12px; background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); font-size: var(--cds-font-size-caption); line-height: 1.45; }
+.dash-nguon b { font-weight: var(--cds-font-weight-medium); }
+</style>
+<script src="d3.v7.9.0.min.js"></script>
+<script>/* Bộ chạy của trang tĩnh "Dòng chảy tiền" (16/12/2026), thay khung "Data" của claude.ai. Chỉ làm đúng phần
+   trang/index.html dùng: dash.loader, dash.data, dash.draw, dash.onData, dash.colors. Số đọc từ trang.json cạnh trang.
+
+   Giữ luật của khung cũ, vì trang viết theo luật đó:
+   - hình vẽ là phần tử data-draw="tên"; chạy sau mọi script (lượt "đang tải" trước), chạy lại khi số về, khi bề rộng
+     của chính nó đổi, khi gọi dash.draw(tên);
+   - phần tử nằm dưới [hidden] không chạy (chạy khi bỏ hidden); hình vẽ nằm trong hình vẽ khác không bao giờ được gọi;
+   - dash.onData chạy ngay khi khai, rồi trước các hình vẽ mỗi lần số đổi.
+   Một hình vẽ ném lỗi thì chỉ hình đó hiện dòng lỗi, phần còn lại vẫn vẽ.
+   Thêm so với khung cũ: bấm vào một số (data-source="chi_so") thì hiện nguồn, kỳ, giờ lấy; trang tự tải lại trang.json
+   mỗi 10 phút khi đang mở (máy cập nhật mỗi giờ). */
+(function () {
+  'use strict';
+  var FILE = 'trang.json';
+  var NAP_LAI_PHUT = 10;
+  var loaders = {};
+  var bang = {};
+  var ve = {};
+  var nghe = [];
+  var tep = null;
+  var loiTep = '';
+  var lapLuc = null;
+  var batDau = false;
+  var lanNap = 0;
+  var gan = new WeakMap();
+  var rong = new WeakMap();
+  var daTheoDoi = new WeakSet();
+
+  function dangTai() { return tep === null && !loiTep; }
+  function chu(e) { return String((e && e.message) || e); }
+
+  function data(id) {
+    if (bang[id]) return bang[id];
+    if (dangTai()) return {status: 'loading', data: [], columns: [], message: '', refreshing: false, truncated: false};
+    if (loiTep) return {status: 'error', data: [], columns: [], message: loiTep, refreshing: false, truncated: false};
+    return {status: 'missing', data: [], columns: [], message: 'Trang không khai nguồn ' + id, refreshing: false, truncated: false};
+  }
+
+  function tinhBang() {
+    bang = {};
+    Object.keys(loaders).forEach(function (id) {
+      try {
+        var kq = loaders[id]({answer: tep, items: [tep], args: {}});
+        var dong = Array.isArray(kq) ? kq : (kq && Array.isArray(kq.rows)) ? kq.rows : (kq && Array.isArray(kq.data)) ? kq.data : null;
+        if (!dong) throw new Error('trang.json không có bảng ' + id);
+        bang[id] = {status: 'ok', data: dong, columns: dong.length ? Object.keys(dong[0]) : [], message: '',
+                    refreshing: false, truncated: false};
+      } catch (e) {
+        bang[id] = {status: 'error', data: [], columns: [], message: chu(e), refreshing: false, truncated: false};
+      }
+    });
+  }
+
+  var ro = ('ResizeObserver' in window) ? new ResizeObserver(function (ds) {
+    for (var i = 0; i < ds.length; i++) {
+      var el = ds[i].target;
+      var w = Math.round(ds[i].contentRect.width);
+      var cu = rong.get(el);
+      rong.set(el, w);
+      if (cu !== undefined && cu !== w) chayMot(el);
+    }
+  }) : null;
+
+  function chayMot(el) {
+    var ten = el.getAttribute('data-draw');
+    var f = ve[ten];
+    if (!f || !el.isConnected || el.closest('[hidden]')) return;
+    var cha = el.parentElement;
+    if (cha && cha.closest('[data-draw]')) return;
+    try {
+      if (typeof f === 'function') {
+        f(el);
+      } else {
+        var g = gan.get(el);
+        if (!g) { el.replaceChildren(); g = {made: f.mount ? f.mount(el) : undefined}; gan.set(el, g); }
+        if (f.update) f.update(el, g.made);
+      }
+    } catch (e) {
+      if (window.console) console.error('[dash] hình vẽ ' + ten + ':', e);
+      if (typeof f === 'object' && f.unmount && gan.has(el)) { try { f.unmount(el, gan.get(el).made); } catch (e2) { /* bỏ */ } }
+      gan.delete(el);
+      el.textContent = 'Không vẽ được phần này (' + ten + '): ' + chu(e);
+    }
+    if (!dangTai()) el.classList.remove('dash-skeleton');
+    if (ro && !daTheoDoi.has(el)) { daTheoDoi.add(el); ro.observe(el); }
+  }
+
+  function chayTen(ten) {
+    var ds = document.querySelectorAll('[data-draw]');
+    for (var i = 0; i < ds.length; i++) if (ds[i].getAttribute('data-draw') === ten) chayMot(ds[i]);
+  }
+
+  function goiNghe(fn) {
+    try { fn(); } catch (e) { if (window.console) console.error('[dash] onData:', e); }
+  }
+
+  function chayTatCa() {
+    for (var i = 0; i < nghe.length; i++) goiNghe(nghe[i]);
+    var ds = document.querySelectorAll('[data-draw]');
+    for (var j = 0; j < ds.length; j++) chayMot(ds[j]);
+  }
+
+  /* Trang đang mở là bản dựng cũ (tab để lâu, hoặc trình duyệt còn giữ file cũ) mà số đã là bản mới: tải lại cả trang, một lần
+     cho mỗi bản. Không thì số mới bị vẽ bằng khuôn cũ. */
+  function trangCu(j) {
+    var ban = (document.querySelector('meta[name="ban"]') || {}).content || '';
+    if (!j || !j.ban_trang || !ban || j.ban_trang === ban) return false;
+    try {
+      if (sessionStorage.getItem('ban-da-tai') === j.ban_trang) return false;
+      sessionStorage.setItem('ban-da-tai', j.ban_trang);
+    } catch (e) { return false; }
+    location.replace(location.pathname + '?v=' + j.ban_trang + location.hash);
+    return true;
+  }
+
+  function nap(lai) {
+    lanNap = Date.now();
+    return fetch(FILE, {cache: 'no-cache'}).then(function (r) {
+      if (!r.ok) throw new Error('Không tải được số (mã ' + r.status + ')');
+      return r.json();
+    }).then(function (j) {
+      if (trangCu(j) || (lai && j && j.lap_luc === lapLuc)) return;
+      tep = j;
+      lapLuc = j && j.lap_luc;
+      loiTep = '';
+      tinhBang();
+      chayTatCa();
+    }).catch(function (e) {
+      if (lai && tep) return;   // tải lại hỏng thì giữ số đang hiện
+      loiTep = chu(e);
+      bang = {};
+      chayTatCa();
+    });
+  }
+
+  function batDauChay() {
+    if (batDau) return;
+    batDau = true;
+    if ('MutationObserver' in window) {
+      new MutationObserver(function (ms) {
+        for (var i = 0; i < ms.length; i++) {
+          var t = ms[i].target;
+          if (t.nodeType !== 1 || t.hasAttribute('hidden')) continue;
+          if (t.hasAttribute('data-draw')) chayMot(t);
+          var ds = t.querySelectorAll('[data-draw]');
+          for (var k = 0; k < ds.length; k++) chayMot(ds[k]);
+        }
+      }).observe(document.body, {attributes: true, attributeFilter: ['hidden'], subtree: true});
+    }
+    chayTatCa();
+    nap(false);
+    setInterval(function () { if (!document.hidden) nap(true); }, NAP_LAI_PHUT * 60000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && Date.now() - lanNap > 5 * 60000) nap(true);
+    });
+  }
+
+  /* ---- bấm vào số: nguồn, kỳ, giờ lấy ---- */
+  var hop = null;
+  function dongHop() { if (hop) { hop.remove(); hop = null; } }
+  function ngay(s) { return (s && s.length >= 10) ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : (s || ''); }
+  function dong(cha, the, lop, noi) { var x = document.createElement(the); if (lop) x.className = lop; if (noi) x.textContent = noi; cha.append(x); return x; }
+  function moHop(el, r) {
+    dongHop();
+    hop = document.createElement('div');
+    hop.className = 'dash-nguon';
+    hop.setAttribute('role', 'dialog');
+    hop.setAttribute('aria-label', 'Nguồn của số');
+    dong(hop, 'b', '', r.ten || r.ma);
+    var tam = r.tam === true || r.tam === 'true';
+    dong(hop, 'span', '', 'Kỳ ' + ngay(r.ky) + (tam ? ', số tạm lấy lúc ' + r.luc + ' (lượt 17:40 thay bằng số chốt)' : r.luc ? ', lấy lúc ' + r.luc : ''));
+    dong(hop, 'span', '', 'Nguồn: ' + (r.nguon || '') + (r.hang ? ' (hạng ' + r.hang + ')' : ''));
+    var url = String(r.url || '');
+    if (/^https?:\/\//.test(url)) {
+      var a = dong(hop, 'a', '', 'Mở trang nguồn');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
+    document.body.append(hop);
+    var b = el.getBoundingClientRect();
+    var w = hop.offsetWidth;
+    var x = Math.max(8, Math.min(b.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - w - 8));
+    hop.style.left = x + 'px';
+    hop.style.top = (b.bottom + window.scrollY + 6) + 'px';
+  }
+  document.addEventListener('click', function (ev) {
+    if (hop && hop.contains(ev.target)) return;
+    var el = ev.target.closest && ev.target.closest('[data-source="chi_so"][data-where^="ma="]');
+    if (!el || el.closest('a, button')) { dongHop(); return; }   // số nằm trong liên kết: để liên kết chạy
+    var ma = decodeURIComponent(el.getAttribute('data-where').slice(3));
+    var r = (data('chi_so').data || []).find(function (x) { return x.ma === ma; });
+    if (r) moHop(el, r); else dongHop();
+  });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') dongHop(); });
+
+  window.dash = {
+    loader: function (id, o) { loaders[id] = (o && o.fn) || function (x) { return x.answer; }; if (tep !== null) { tinhBang(); chayTatCa(); } },
+    data: data,
+    draw: function (ten, fn) {
+      if (fn !== undefined) ve[ten] = fn;
+      if (batDau) chayTen(ten);
+    },
+    onData: function (fn) { nghe.push(fn); goiNghe(fn); },
+    colors: ['var(--mau-1)', 'var(--mau-2)', 'var(--mau-3)', 'var(--mau-4)', 'var(--mau-5)', 'var(--mau-6)'],
+    refresh: function () { if (batDau) nap(false); },
+    params: function () { return {}; },
+    setParams: function () {},
+    resetParams: function () {},
+    setLink: function () {}
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', batDauChay);
+  else setTimeout(batDauChay, 0);
+})();
+</script>
+</head>
+<body>
+<main class="khung">
+<style>
+/* Một cột đọc từ trên xuống: hai tờ, yếu tố của tờ mới, sổ thật. Thứ ít cần thì gập lại hoặc hiện khi bấm (Tùng 25/12/2026). Màn rộng hai vế đứng cạnh nhau, màn hẹp xếp chồng. */
+.dct { container: dct / inline-size; display: flex; flex-direction: column; gap: var(--cds-gap-xl); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
+.dct * { box-sizing: border-box; }
+.dct h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.dct h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+.dct h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.dct p { margin: 0; line-height: 1.5; max-width: 70ch; }
+.dct-cap { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.dct-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.dct-lead { font-size: var(--cds-font-size-body); }
+
+.dct-kenh { display: flex; flex-direction: column; gap: var(--cds-gap-md); scroll-margin-top: 16px; }
+.dct-btn { font: inherit; font-size: var(--cds-font-size-caption); padding: 6px 12px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); color: var(--color-fg); cursor: pointer; }
+.dct-btn:hover, .dct-btn:focus-visible { border-color: var(--color-fg-muted); outline: none; }
+
+.dct-tbl { overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.dct-tbl table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.dct-tbl th, .dct-tbl td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.dct-tbl th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); background: var(--color-panel); }
+.dct-tbl tr:last-child td { border-bottom: 0; }
+.dct-tbl .r { text-align: right; white-space: nowrap; }
+.dct-tbl td small { display: block; color: var(--color-fg-muted); line-height: 1.35; font-size: 12px; }
+.dct details { font-size: var(--cds-font-size-caption); }
+.dct summary { cursor: pointer; color: var(--color-fg-muted); padding: 4px 0; }
+.dct details[open] summary { margin-bottom: var(--cds-gap-sm); }
+
+/* hai tờ hợp lưu: bảng 5 phiên × 10 hạng + cột tổng; bấm mã xem lý do */
+.dct-hl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-lg); align-items: start; }
+.dct-hl-ve { --hl: var(--color-ok); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; padding: var(--cds-pad-md); border: 1px solid var(--color-border-line); border-top: 4px solid var(--hl); border-radius: var(--cds-radius); background: var(--color-panel); }
+.dct-hl-ve[data-ve="giam"] { --hl: var(--color-bad); }
+.dct-hl-luoi { min-height: 330px; min-width: 0; }
+.dct-hl-luoi table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 3px; font-variant-numeric: tabular-nums; }
+.dct-hl-luoi th { font-weight: 400; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 0 0 2px; text-align: center; line-height: 1.2; white-space: nowrap; overflow: hidden; }
+.dct-hl-luoi th small { display: block; font-size: 11px; }
+.dct-hl-luoi th.moi { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.dct-hl-luoi .hang { width: 22px; text-align: right; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: 0 2px 0 0; }
+.dct-hl-luoi td { padding: 0; }
+.dct-hl-ma { position: relative; display: block; width: 100%; font: inherit; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); letter-spacing: 0.02em; padding: 7px 0 6px; border: 0; border-radius: 6px; background: transparent; color: var(--color-fg); cursor: pointer; text-align: center; }
+.dct-hl-ma.muc-1 { background: color-mix(in srgb, var(--hl) 7%, transparent); }
+.dct-hl-ma.muc-2 { background: color-mix(in srgb, var(--hl) 18%, transparent); }
+.dct-hl-ma.muc-3 { background: color-mix(in srgb, var(--hl) 32%, transparent); }
+.dct-hl-ma:hover, .dct-hl-ma.tro { box-shadow: inset 0 0 0 1px var(--color-fg-muted); }
+.dct-hl-ma.cung { box-shadow: inset 0 0 0 1.5px var(--hl); }
+.dct-hl-ma.chon { box-shadow: inset 0 0 0 2.5px var(--color-fg); }
+.dct-hl-ma:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 1px; }
+.dct-hl-luoi th.tong { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); border-left: 2px solid var(--color-border-line); }
+.dct-hl-luoi td.tong { border-left: 2px solid var(--color-border-line); padding-left: 3px; }
+.dct-hl-ma small { display: block; font-size: 10px; font-weight: 400; color: var(--color-fg-muted); line-height: 1.1; }
+.dct-hl-ma.tong { padding: 3px 0 2px; }
+.dct-hl-ma.gui { outline: 2px solid var(--hl); outline-offset: -2px; }
+.dct-hl-ma.xau::after { content: ""; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--color-warn); }
+.dct .duong { color: var(--color-ok); }
+.dct .am { color: var(--color-bad); }
+.dct-canh { margin: 0; padding-left: 8px; border-left: 3px solid var(--color-warn); }
+
+.dct-doi-tinh { display: flex; flex-direction: column; gap: 8px; font-size: var(--cds-font-size-caption); }
+.dct-doi-tinh:empty { display: none; }
+.dct-doi-tinh summary { cursor: pointer; }
+.dct-doi-tinh ul { margin-top: 8px; }
+
+/* thẻ lý do: chỉ hiện sau khi bấm một mã */
+.dct-hl-the:empty { display: none; }
+.dct-hl-the { display: flex; flex-direction: column; gap: 6px; padding-top: var(--cds-gap-sm); border-top: 1px solid var(--color-border-line); min-width: 0; font-size: var(--cds-font-size-caption); }
+.dct-hl-the .dau { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-variant-numeric: tabular-nums; }
+.dct-hl-the .ma { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+.dct-hl-the .dct-btn { margin-left: auto; padding: 2px 10px; }
+.dct-hl-the ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 3px; line-height: 1.45; }
+.dct-hl-the li::marker { color: var(--hl); }
+.dct-hl-the b { font-weight: var(--cds-font-weight-medium); }
+
+/* yếu tố: mỗi cái một thanh, vạch giữa là 50% (đoán bừa) */
+.dct-yt { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.dct-yt li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 34%) 58px; gap: 2px 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--color-border-line); }
+.dct-yt li:first-child { border-top: 0; padding-top: 2px; }
+.dct-yt .ten { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); line-height: 1.35; }
+.dct-yt small { display: block; font-size: 12px; font-weight: 400; color: var(--color-fg-muted); line-height: 1.35; }
+.dct-yt small.sap { color: var(--color-warn); }
+.dct-yt .ray { position: relative; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--color-fg-muted) 16%, transparent); }
+.dct-yt .ray::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--color-fg); opacity: 0.55; }
+.dct-yt .vach { display: block; height: 100%; border-radius: 5px; background: var(--color-ok); }
+.dct-yt .vach.sai { background: var(--color-bad); }
+.dct-yt .vach.it { background: var(--color-fg-muted); opacity: 0.5; }
+.dct-yt .pt { text-align: right; white-space: nowrap; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+.dct-doi { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--cds-font-size-caption); line-height: 1.45; }
+.dct-doi b { font-weight: var(--cds-font-weight-medium); }
+
+/* thanh số phiên đã ghi / đã có kết quả */
+.dct-tien { display: flex; flex-direction: column; gap: 6px; }
+.dct-tien .ray { position: relative; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--color-fg-muted) 18%, transparent); overflow: hidden; }
+.dct-tien .ray span { position: absolute; inset: 0 auto 0 0; border-radius: 5px; }
+.dct-tien .ghi { background: color-mix(in srgb, var(--color-ok) 40%, transparent); }
+.dct-tien .xong { background: var(--color-ok); }
+
+@container dct (max-width: 760px) {
+  .dct-hl { grid-template-columns: minmax(0, 1fr); }
+}
+@container dct (max-width: 460px) {
+  .dct-tbl th, .dct-tbl td { padding: 8px 6px; }
+  .dct-hl-ve { padding: var(--cds-pad-md) 8px; }
+}
+</style>
+
+<div class="dct" lang="vi">
+
+  <header class="dct-head" id="dau-trang">
+    <h1>Hai tờ hợp lưu</h1>
+    <p data-draw="dau" data-source="to_moi">—</p>
+    <div data-draw="canh" data-source="to_moi"></div>
+    <div class="dct-doi-tinh" data-draw="doi" data-source="doi"></div>
+    <p class="dct-cap" data-draw="so-hai-to" data-source="to_moi_ma">—</p>
+  </header>
+
+  <section class="dct-kenh" id="to-moi">
+    <h2>Tờ mới</h2>
+    <p class="dct-cap">Mã hôm nay giống các mã từng tăng và giữ được 5 phiên (hoặc từng giảm), ở lúc chúng chưa chạy.</p>
+    <div class="dct-hl">
+      <div class="dct-hl-ve" data-ve="tang">
+        <h3>Nghiêng tăng</h3>
+        <div class="dct-hl-luoi dash-skeleton" data-draw="hl-luoi" data-to="moi" data-ve="tang" data-source="to_moi_ma"></div>
+        <div class="dct-hl-the" data-draw="hl-chi-tiet" data-to="moi" data-ve="tang" data-source="to_moi_ma" aria-live="polite"></div>
+      </div>
+      <div class="dct-hl-ve" data-ve="giam">
+        <h3>Nghiêng giảm</h3>
+        <div class="dct-hl-luoi dash-skeleton" data-draw="hl-luoi" data-to="moi" data-ve="giam" data-source="to_moi_ma"></div>
+        <div class="dct-hl-the" data-draw="hl-chi-tiet" data-to="moi" data-ve="giam" data-source="to_moi_ma" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="dct-cap">Ô càng đậm là có mặt càng nhiều phiên. Ô có viền là 3 mã đầu của tổng 5 phiên. Chấm cam là đang có tin xấu. Bấm vào mã để xem lý do. <span data-draw="moi-tinh-lai" data-source="to_moi">—</span></p>
+  </section>
+
+  <section class="dct-kenh" id="to-cu">
+    <h2>Tờ cũ</h2>
+    <p class="dct-cap">35 yếu tố cố định, giữ nguyên để so với tờ mới.</p>
+    <div class="dct-hl">
+      <div class="dct-hl-ve" data-ve="tang">
+        <h3>Nghiêng tăng</h3>
+        <div class="dct-hl-luoi dash-skeleton" data-draw="hl-luoi" data-to="cu" data-ve="tang" data-source="hop_luu"></div>
+        <div class="dct-hl-the" data-draw="hl-chi-tiet" data-to="cu" data-ve="tang" data-source="hop_luu" aria-live="polite"></div>
+      </div>
+      <div class="dct-hl-ve" data-ve="giam">
+        <h3>Nghiêng giảm</h3>
+        <div class="dct-hl-luoi dash-skeleton" data-draw="hl-luoi" data-to="cu" data-ve="giam" data-source="hop_luu"></div>
+        <div class="dct-hl-the" data-draw="hl-chi-tiet" data-to="cu" data-ve="giam" data-source="hop_luu" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dct-kenh" id="yeu-to">
+    <h2>Yếu tố tờ mới đang dùng</h2>
+    <p class="dct-cap" data-draw="yt-dan" data-source="to_moi">—</p>
+    <div class="dct-hl">
+      <div class="dct-hl-ve" data-ve="tang">
+        <h3 data-draw="yt-dau" data-ve="tang" data-source="to_moi_yeu_to">Tìm mã tăng</h3>
+        <div data-draw="yt-bang" data-ve="tang" data-source="to_moi_yeu_to"></div>
+      </div>
+      <div class="dct-hl-ve" data-ve="giam">
+        <h3 data-draw="yt-dau" data-ve="giam" data-source="to_moi_yeu_to">Tìm mã giảm</h3>
+        <div data-draw="yt-bang" data-ve="giam" data-source="to_moi_yeu_to"></div>
+      </div>
+    </div>
+    <h3>Lần đổi gần nhất</h3>
+    <div data-draw="yt-su-kien" data-source="to_moi_su_kien"></div>
+  </section>
+
+  <section class="dct-kenh" id="du-vung">
+    <h2>Tờ mới đã đủ vững chưa</h2>
+    <p data-draw="dv-chu" data-source="to_moi">—</p>
+    <div class="dct-tien" data-draw="dv-thanh" data-source="to_moi"></div>
+    <div data-draw="dv-ket-qua" data-source="to_moi_cham"></div>
+    <details>
+      <summary>Điều kiện cụ thể</summary>
+      <div class="dct-tbl">
+        <table data-source="to_moi_dieu_kien" data-row-key="khoa" aria-label="Điều kiện đủ dày, đủ vững">
+          <thead><tr><th data-field="ten">Điều kiện</th><th data-field="can">Cần</th><th data-field="co">Đang có</th></tr></thead>
+          <tbody data-draw="dv-bang"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <p class="dct-cap">Nghiên cứu cá nhân, không phải khuyến nghị đầu tư. Trang cập nhật <span data-draw="gio-dang" data-source="to_moi">17:00 và 17:40</span> mỗi phiên; lần gần nhất <span data-draw="lap-luc" data-source="to_moi">—</span>.<span data-draw="khop" data-source="ban"></span></p>
+</div>
+
+<script>(function () {
+/* Trang chỉ đọc những bảng khai ở đây: day_web.dung lọc trang.json công khai theo đúng các tên này. */
+dash.loader('to_moi', {description: 'Lấy bảng to_moi (một dòng: phiên, loại thị trường, khi nào đủ vững) trong file trang.json', fn: ({answer}) => answer.to_moi});
+dash.loader('to_moi_ma', {description: 'Lấy bảng to_moi_ma (10 mã mỗi vế của tờ mới, 5 phiên và cột tổng) trong file trang.json', fn: ({answer}) => answer.to_moi_ma});
+dash.loader('to_moi_yeu_to', {description: 'Lấy bảng to_moi_yeu_to (ba bộ yếu tố của tờ mới) trong file trang.json', fn: ({answer}) => answer.to_moi_yeu_to});
+dash.loader('to_moi_su_kien', {description: 'Lấy bảng to_moi_su_kien (yếu tố vào, ra, đổi loại thị trường) trong file trang.json', fn: ({answer}) => answer.to_moi_su_kien});
+dash.loader('to_moi_dieu_kien', {description: 'Lấy bảng to_moi_dieu_kien (điều kiện đủ dày, đủ vững) trong file trang.json', fn: ({answer}) => answer.to_moi_dieu_kien});
+dash.loader('to_moi_cham', {description: 'Lấy bảng to_moi_cham (kết quả thật của hai tờ) trong file trang.json', fn: ({answer}) => answer.to_moi_cham});
+dash.loader('hop_luu', {description: 'Lấy bảng hop_luu (10 mã mỗi vế của tờ cũ, 5 phiên và cột tổng) trong file trang.json', fn: ({answer}) => answer.hop_luu});
+dash.loader('doi', {description: 'Lấy bảng doi (cách tính vừa đổi, hoặc nguồn sửa số, làm phiên đã hiện đổi mã) trong file trang.json', fn: ({answer}) => answer.doi});
+dash.loader('ban', {description: 'Lấy bảng ban (trang có khớp với sổ của máy không) trong file trang.json', fn: ({answer}) => answer.ban});
+dash.loader('chung', {description: 'Lấy giờ lập trang trong file trang.json', fn: ({answer}) => [{khoa: 'chung', lap_luc: answer.lap_luc}]});
+})();</script>
+
+<script>(function () {
+/* Dùng chung: số và ngày kiểu Việt Nam, câu chữ về loại thị trường. */
+window.dct = window.dct || {};
+dct.vn = d3.formatLocale({decimal: ',', thousands: '.', grouping: [3], currency: ['', '']});
+dct.coSo = (v) => v !== null && v !== undefined && v !== '' && !isNaN(+v);
+dct.so = (v, nd) => dct.coSo(v) ? dct.vn.format(',.' + (nd ?? 1) + 'f')(+v).replace('-', '−') : '—';
+dct.dau = (v, nd) => dct.coSo(v) ? (+v > 0 ? '+' : '') + dct.so(v, nd) : '—';
+dct.lopDau = (v) => !dct.coSo(v) || +v === 0 ? '' : (+v > 0 ? 'duong' : 'am');
+dct.ngay = (s) => (s && s.length >= 10) ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : (s || '—');
+dct.ngayNgan = (s) => (s && s.length >= 10) ? s.slice(8, 10) + '/' + s.slice(5, 7) : (s || '');
+dct.THU = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+dct.THU_DAI = ['Chủ nhật', 'thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy'];
+dct.thuSo = (s) => { const d = new Date(String(s).slice(0, 10) + 'T00:00:00'); return isNaN(d) ? -1 : d.getDay(); };
+dct.the = (tag, lop, chu) => { const e = document.createElement(tag); if (lop) e.className = lop; if (chu !== undefined) e.textContent = chu; return e; };
+dct.dong = (id) => { const q = dash.data(id); return q.status === 'ok' && Array.isArray(q.data) ? q.data : []; };
+dct.xongTai = (el, q) => { if (q.status !== 'loading') el.classList.remove('dash-skeleton'); };
+dct.trong = (q, chua) => q.status === 'error' ? 'Chưa tải được số.' : q.status === 'ok' ? chua : '—';
+dct.XU = {xuong: 'xuống', ngang: 'đi ngang', len: 'lên'};
+dct.phienMoi = (id) => d3.max(dct.dong(id), (x) => x.phien);
+})();</script>
+
+<script>(function () {
+/* Đầu trang: phiên nào, thị trường ra sao, có gì phải để ý, hai tờ trùng nhau mã nào. */
+dash.draw('gio-dang', (el) => { el.textContent = (dct.dong('to_moi')[0] || {}).gio_dang || '17:00 và 17:40'; });
+
+dash.draw('lap-luc', (el) => {
+  const l = (dct.dong('chung')[0] || {}).lap_luc;
+  el.textContent = l ? String(l).slice(11, 16) + ' ngày ' + dct.ngay(l) : '—';
+});
+
+dash.draw('dau', (el) => {
+  const d = dct.dong('to_moi')[0];
+  if (!d) { el.textContent = dct.trong(dash.data('to_moi'), 'Chưa có tờ mới: máy chưa lập được phiên nào.'); return; }
+  const t = dct.thuSo(d.phien);
+  el.replaceChildren(dct.the('b', '', 'Phiên ' + (t >= 0 ? dct.THU_DAI[t] + ' ' : '') + dct.ngay(d.phien)),
+    document.createTextNode('. Thị trường ' + (d.xu === 'ngang' ? 'đi ngang' : 'đang ' + dct.XU[d.xu]) + ': trung bình rổ ' + dct.dau(d.thi_truong_20 * 100, 1) + '% trong 20 phiên.'));
+});
+
+/* Chỉ hiện khi có chuyện: hai tờ lệch phiên, thiếu số, vế tăng phải mượn bộ, chưa đổi bộ. */
+dash.draw('canh', (el) => {
+  const d = dct.dong('to_moi')[0], cu = dct.phienMoi('hop_luu'), cau = [];
+  el.replaceChildren();
+  if (!d) return;
+  if (cu && cu !== d.phien) cau.push('Tờ mới ở phiên ' + dct.ngayNgan(d.phien) + ', tờ cũ ở phiên ' + dct.ngayNgan(cu) + ': một trong hai tờ chưa lập được.');
+  if (Array.isArray(d.thieu) && d.thieu.length) cau.push('Phiên này thiếu số của: ' + d.thieu.join(', ') + ', nên tờ mới chấm không có yếu tố đó.');
+  if (d.muon) cau.push('Vế tăng của tờ mới không có yếu tố riêng nào dùng được, nên tạm xếp bằng bộ của vế giảm.');
+  if (d.xu !== d.hc) cau.push('Thị trường vừa đổi, chưa đủ ' + d.luat_lien + ' phiên liền nên tờ mới vẫn dùng bộ yếu tố của lúc thị trường ' + dct.XU[d.hc] + '.');
+  const lech = (dct.dong('ban').find((x) => x.khoa === 'khop') || {}).lech || [];
+  if (lech.length) cau.unshift('Trang chưa khớp với máy tính: ' + lech.join('; ') + '.');
+  for (const c of cau) el.append(dct.the('p', 'dct-canh', c));
+});
+
+/* Phiên đã hiện mà đổi mã: do đổi cách tính hay do nguồn sửa số. Bấm mở ra thì thấy từng phiên vào mã nào, ra mã nào. */
+dct.doiMo = dct.doiMo || new Set();
+dash.draw('doi', (el) => {
+  const the = dct.the, TO = {moi: 'tờ mới', cu: 'tờ cũ'};
+  el.replaceChildren();
+  for (const x of dct.dong('doi')) {
+    const luc = dct.ngayNgan(x.luc), chu = x.loai === 'cach_tinh' ? 'Cách tính ' + TO[x.to] + ' đổi ngày ' + luc + ': ' + x.cau + '.'
+      : 'Nguồn sửa số ngày ' + luc + ' nên ' + TO[x.to] + ' đổi mã ở phiên đã hiện.';
+    if (!x.cot.length) { el.append(the('p', 'dct-canh', chu + ' Không mã nào đã hiện bị đổi.')); continue; }
+    const hop = the('details', 'dct-canh'), ul = the('ul', 'dct-doi');
+    hop.open = dct.doiMo.has(x.khoa);
+    hop.addEventListener('toggle', () => { dct.doiMo[hop.open ? 'add' : 'delete'](x.khoa); });
+    hop.append(the('summary', '', chu + ' Xem mã nào đổi.'));
+    for (const c of x.cot) {
+      const li = the('li');
+      li.append(the('b', '', 'Phiên ' + dct.ngayNgan(c.phien) + ', vế ' + (c.ve === 'tang' ? 'tăng' : 'giảm') + ': '),
+        document.createTextNode(c.vao.length ? 'vào ' + c.vao.join(', ') + '; ra ' + c.ra.join(', ') + '. Đầu bảng ' + (c.truoc[0] === c.sau[0] ? 'vẫn là ' + c.sau[0] : 'từ ' + c.truoc[0] + ' sang ' + c.sau[0]) + '.'
+          : 'chỉ đổi thứ hạng.'));
+      ul.append(li);
+    }
+    hop.append(ul);
+    el.append(hop);
+  }
+});
+
+dash.draw('khop', (el) => {
+  const k = dct.dong('ban').find((x) => x.khoa === 'khop');
+  el.textContent = k && !k.lech.length ? ' Đã đối chiếu: trang khớp với số máy tính ra.' : '';
+});
+
+dash.draw('so-hai-to', (el) => {
+  const moi = dct.dong('to_moi_ma'), cu = dct.dong('hop_luu');
+  const p = d3.max(moi.filter((x) => cu.some((y) => y.phien === x.phien)), (x) => x.phien);
+  if (!p) { el.textContent = dct.trong(dash.data('to_moi_ma'), 'Chưa có phiên nào đủ cả hai tờ để so.'); return; }
+  const ma = (ds, ve) => ds.filter((x) => x.phien === p && x.chieu === ve).sort((a, b) => a.hang - b.hang).map((x) => x.ma);
+  const chung = (ve) => { const b = ma(cu, ve); return ma(moi, ve).filter((m) => b.includes(m)).join(', ') || 'không mã nào'; };
+  el.textContent = 'Hai tờ cùng chọn: nghiêng tăng ' + chung('tang') + '; nghiêng giảm ' + chung('giam') + '.';
+});
+
+dash.draw('moi-tinh-lai', (el) => {
+  const d = dct.dong('to_moi')[0];
+  if (!d) { el.textContent = ''; return; }
+  const cu = dct.dong('to_moi_ma').some((x) => !d.bat_dau || x.phien < d.bat_dau);
+  el.textContent = !cu ? '' : d.bat_dau ? 'Cột trước ' + dct.ngayNgan(d.bat_dau) + ' là máy tính lại.' : 'Các cột đang hiện là máy tính lại, sổ thật chưa có phiên nào.';
+});
+})();</script>
+
+<script>(function () {
+/* Hai tờ vẽ bằng một bộ hàm: data-to = moi | cu, data-ve = tang | giam. Mỗi vế là bảng 5 phiên × 10 hạng + cột tổng, và thẻ lý do
+   chỉ mở khi bấm một mã, bấm lại thì đóng. Mã đang chọn nằm trên dct.hl.dang[to|ve]. */
+dct.hl = dct.hl || {dang: {}, focus: null};
+dct.hl.SO_PHIEN = 5;
+dct.hl.NGUON = {moi: 'to_moi_ma', cu: 'hop_luu'};
+dct.hl.ve = (to, ve) => {
+  const nguon = dct.hl.NGUON[to], q = dash.data(nguon), tat = dct.dong(nguon);
+  const phien = Array.from(new Set(tat.filter((x) => x.chieu === ve).map((x) => x.phien))).sort().reverse().slice(0, dct.hl.SO_PHIEN);
+  const r = tat.filter((x) => x.chieu === ve && phien.includes(x.phien));
+  const tong = tat.filter((x) => x.chieu === 'tong_' + ve && x.phien === phien[0]).sort((a, b) => d3.ascending(a.hang, b.hang));
+  const dem = d3.rollup(r, (v) => new Set(v.map((x) => x.phien)).size, (x) => x.ma);
+  const o = new Map(r.map((x) => [x.phien + '|' + x.hang, x]));
+  return {q, nguon, r, phien, dem, o, tong};
+};
+dct.hl.moiNhatCua = (v, ma) => v.r.filter((x) => x.ma === ma).sort((a, b) => d3.descending(a.phien, b.phien))[0];
+dct.hl.dangXem = (to, ve, v) => {
+  const c = dct.hl.dang[to + '|' + ve];
+  return (c && (v.r.find((x) => x.ma === c.ma && x.phien === c.phien) || dct.hl.moiNhatCua(v, c.ma))) || null;
+};
+dct.hl.chonMa = (to, ve, ma, phien, focus) => {
+  const k = to + '|' + ve, c = dct.hl.dang[k];
+  dct.hl.dang[k] = c && c.ma === ma && c.phien === phien ? null : {ma, phien};
+  dct.hl.focus = focus || null;
+  dash.draw('hl-luoi'); dash.draw('hl-chi-tiet');
+};
+/* Sau khi vẽ lại, trả tiêu điểm bàn phím về đúng nút vừa bấm. */
+dct.hl.giuTieuDiem = (nut) => {
+  if (dct.hl.focus && nut.dataset.hl === dct.hl.focus) { dct.hl.focus = null; requestAnimationFrame(() => nut.focus({preventScroll: true})); }
+};
+dct.hl.muc = (n) => n >= 4 ? 3 : n >= 2 ? 2 : 1;
+dct.hl.baDau = (y) => !!(y.ba_dau ?? y.gui_telegram);
+
+dash.draw('hl-luoi', (el) => {
+  const to = el.dataset.to, ve = el.dataset.ve, v = dct.hl.ve(to, ve), the = dct.the;
+  dct.xongTai(el, v.q);
+  el.replaceChildren();
+  if (v.q.status !== 'ok' || !v.r.length) { el.append(the('p', 'dct-cap', dct.trong(v.q, 'Chưa có số: máy chưa lập được tờ này.'))); return; }
+  const chon = dct.hl.dangXem(to, ve, v);
+  const soHang = d3.max(v.r, (x) => x.hang) || 10;
+  const nTong = v.tong.length ? (v.tong[0].so_phien || v.phien.length) : v.phien.length;
+  const bang = the('table');
+  bang.setAttribute('aria-label', (to === 'moi' ? 'Tờ mới' : 'Tờ cũ') + ', mã nghiêng ' + (ve === 'tang' ? 'tăng' : 'giảm') + ' theo hạng, ' + v.phien.length
+    + ' phiên, phiên mới nhất bên trái, cột cuối là tổng ' + nTong + ' phiên');
+  const tr0 = the('tr');
+  tr0.append(the('th', 'hang', '#'));
+  v.phien.forEach((p, i) => {
+    const th = the('th', i === 0 ? 'moi' : '', dct.ngayNgan(p)), t = dct.thuSo(p);
+    th.scope = 'col';
+    if (t >= 0) th.append(the('small', '', dct.THU[t]));
+    tr0.append(th);
+  });
+  const thTong = the('th', 'tong', 'Tổng');
+  thTong.scope = 'col';
+  thTong.append(the('small', '', nTong + ' phiên'));
+  tr0.append(thTong);
+  const dau = the('thead'), than = the('tbody');
+  dau.append(tr0);
+  const nutMa = (x, lop, chu, nhan, phien) => {
+    const nut = the('button', 'dct-hl-ma ' + lop);
+    nut.type = 'button';
+    nut.append(the('span', '', x.ma));
+    if (chu) nut.append(the('small', '', chu));
+    if (chon && x.ma === chon.ma) nut.classList.add('cung');
+    nut.dataset.ma = x.ma;
+    nut.dataset.hl = to + '|' + ve + '|' + x.khoa;
+    nut.dataset.source = v.nguon; nut.dataset.field = 'ma'; nut.dataset.where = 'khoa=' + x.khoa;
+    nut.setAttribute('aria-label', nhan);
+    nut.title = nhan;
+    nut.addEventListener('click', () => dct.hl.chonMa(to, ve, x.ma, phien, nut.dataset.hl));
+    nut.addEventListener('pointerenter', () => { for (const b of el.querySelectorAll('.dct-hl-ma')) b.classList.toggle('tro', b.dataset.ma === x.ma); });
+    nut.addEventListener('pointerleave', () => { for (const b of el.querySelectorAll('.dct-hl-ma.tro')) b.classList.remove('tro'); });
+    dct.hl.giuTieuDiem(nut);
+    return nut;
+  };
+  for (let h = 1; h <= soHang; h++) {
+    const tr = the('tr'), th = the('th', 'hang', String(h));
+    th.scope = 'row';
+    tr.append(th);
+    for (const p of v.phien) {
+      const td = the('td'), x = v.o.get(p + '|' + h);
+      if (x) {
+        const n = v.dem.get(x.ma) || 1;
+        const nut = nutMa(x, 'muc-' + dct.hl.muc(n), '', x.ma + ', hạng ' + x.hang + ', phiên ' + dct.ngayNgan(x.phien) + ', có mặt ' + n + '/' + v.phien.length + ' phiên'
+          + (x.tin_xau ? ', có tin xấu còn hiệu lực' : ''), x.phien);
+        if (x.tin_xau) nut.classList.add('xau');
+        const dung = !!(chon && x.khoa === chon.khoa);
+        if (dung) nut.classList.add('chon');
+        nut.setAttribute('aria-pressed', String(dung));
+        td.append(nut);
+      }
+      tr.append(td);
+    }
+    const tdT = the('td', 'tong'), y = v.tong.find((t) => t.hang === h);
+    if (y) {
+      const m = dct.hl.moiNhatCua(v, y.ma), ba = dct.hl.baDau(y);
+      const nut = nutMa(y, 'tong muc-' + dct.hl.muc(y.so_phien_co || 1), y.diem + 'đ', y.ma + ', hạng ' + y.hang + ' tổng ' + nTong + ' phiên, ' + y.diem + '/' + y.diem_toi_da
+        + ' điểm, có mặt ' + y.so_phien_co + '/' + nTong + ' phiên' + (ba ? ', trong 3 mã đầu' : ''), m ? m.phien : v.phien[0]);
+      if (ba) nut.classList.add('gui');
+      tdT.append(nut);
+    }
+    tr.append(tdT);
+    than.append(tr);
+  }
+  bang.append(dau, than);
+  el.append(bang);
+});
+
+/* Vì sao mã này ở đây: vài điều nặng nhất, và thứ kéo ngược lại (chỉ tên). Tờ mới có câu "tên: số, vị trí"; tờ cũ có {cau, vi_tri}. */
+dct.hl.lyDo = (x, to, ve) => {
+  const the = dct.the, HIEN = 5, moi = to === 'moi', co = (moi ? x.co : x.vi_sao) || [], nguoc = x.nguoc || [];
+  const tach = (c) => { if (!moi) return [c.cau, c.vi_tri]; const i = c.indexOf(': '); return i > 0 ? [c.slice(0, i), c.slice(i + 2)] : [c, '']; };
+  const ra = [], ul = the('ul');
+  if (moi) ra.push(the('p', '', 'Giống nhóm mã ' + (ve === 'tang' ? 'tăng' : 'giảm') + ' ở ' + x.so_co + '/' + x.so_yeu_to + ' yếu tố:'));
+  for (const c of co.slice(0, HIEN)) {
+    const li = the('li'), [ten, so] = tach(c);
+    li.append(the('b', '', ten), document.createTextNode(so ? (moi ? ': ' : ' · ') + so : ''));
+    ul.append(li);
+  }
+  if (co.length > HIEN) ul.append(the('li', '', 'và ' + (co.length - HIEN) + ' yếu tố nữa'));
+  if (co.length) ra.push(ul);
+  else if (!moi) ra.push(the('p', '', x.ly_do || 'Không ghi lý do cho mã này.'));
+  if (nguoc.length) ra.push(the('p', 'dct-cap', 'Kéo ngược lại: ' + nguoc.map((c) => tach(c)[0]).join('; ') + '.'));
+  return ra;
+};
+
+dash.draw('hl-chi-tiet', (el) => {
+  const to = el.dataset.to, ve = el.dataset.ve, v = dct.hl.ve(to, ve), the = dct.the, x = dct.hl.dangXem(to, ve, v);
+  el.replaceChildren();
+  if (!x) return;
+  const dau = the('div', 'dau'), dong = the('button', 'dct-btn', 'Đóng');
+  dong.type = 'button';
+  dong.addEventListener('click', () => { dct.hl.dang[to + '|' + ve] = null; dash.draw('hl-luoi'); dash.draw('hl-chi-tiet'); });
+  dau.append(the('span', 'ma', x.ma), the('span', 'dct-cap', 'hạng ' + x.hang + ', phiên ' + dct.ngayNgan(x.phien)));
+  if (dct.coSo(x.gia)) dau.append(the('span', '', dct.so(x.gia, 0) + ' đ'));
+  for (const [ten, k] of [['5 phiên', 'ret5_pct'], ['20 phiên', 'ret20_pct']]) if (dct.coSo(x[k])) dau.append(the('span', dct.lopDau(x[k]), ten + ' ' + dct.dau(x[k], 1) + '%'));
+  dau.append(dong);
+  el.append(dau, ...dct.hl.lyDo(x, to, ve));
+  if (x.tin) el.append(the('p', 'dct-cap', 'Tin gần nhất' + (x.tin_phien ? ' (' + dct.ngayNgan(x.tin_phien) + ')' : '') + ': “' + x.tin + '”.'));
+  if (x.tin_xau) el.append(the('p', 'dct-canh', 'Có tin xấu trong 20 phiên qua.'));
+});
+})();</script>
+
+<script>(function () {
+/* Yếu tố của tờ mới: chỉ bộ đang dùng, nặng nhất trước. Thanh là phần số phiên yếu tố đúng TỪ LÚC VÀO TỜ (lúc chọn máy chưa biết kết quả),
+   lấy số thấp hơn trong hai phép so: với mã đứng yên và với nhóm đi ngược. So một phép thôi thì yếu tố độ giật lúc nào cũng đúng 95%. */
+dct.yt = dct.yt || {het: {}};
+dct.yt.SAU_IT = 20;      // ít phiên hơn thì chưa gọi là đúng hay sai
+dct.yt.HIEN = 7;
+dct.yt.ds = (ve) => dct.dong('to_moi_yeu_to').filter((x) => x.dang_dung && x.ve === ve).sort((a, b) => b.nang - a.nang);
+dct.yt.dung = (x) => {
+  const cap = [[x.sau_dung, x.sau_so], [x.sau_kia_dung, x.sau_kia]].filter(([, n]) => n > 0);
+  return cap.length ? {n: Math.min(...cap.map((c) => c[1])), pt: Math.min(...cap.map(([a, n]) => a / n * 100))} : {n: 0, pt: null};
+};
+
+dash.draw('yt-dan', (el) => {
+  const d = dct.dong('to_moi')[0];
+  el.textContent = d ? 'Bộ của lúc thị trường ' + dct.XU[d.hc] + '. Thanh cho biết từ lúc vào tờ yếu tố đúng bao nhiêu phần số phiên; vạch giữa là 50%, tức đoán bừa. Đỏ là đang sai nhiều hơn đúng, xám là chưa đủ '
+    + dct.yt.SAU_IT + ' phiên để nói.' : dct.trong(dash.data('to_moi'), 'Chưa có tờ mới.');
+});
+
+dash.draw('yt-dau', (el) => {
+  const ve = el.dataset.ve, n = dct.yt.ds(ve).length;
+  el.textContent = 'Tìm mã ' + (ve === 'tang' ? 'tăng' : 'giảm') + (n ? ': ' + n + ' yếu tố' : '');
+});
+
+dash.draw('yt-bang', (el) => {
+  const the = dct.the, d = dct.dong('to_moi')[0] || {}, ve = el.dataset.ve, ds = dct.yt.ds(ve), het = dct.yt.het[ve];
+  el.replaceChildren();
+  if (!ds.length) { el.append(the('p', 'dct-cap', dct.trong(dash.data('to_moi_yeu_to'), ve === 'tang' ? 'Chưa có yếu tố riêng nào đủ chắc, vế này tạm xếp bằng bộ của vế giảm.' : 'Chưa có yếu tố nào đủ chắc.'))); return; }
+  const ul = the('ul', 'dct-yt');
+  for (const x of het ? ds : ds.slice(0, dct.yt.HIEN)) {
+    const li = the('li'), ten = the('div', 'ten', x.ten), {n, pt} = dct.yt.dung(x), it = n < dct.yt.SAU_IT;
+    ten.append(the('small', '', (x.chieu === 'cao' ? '▲ cao hơn mã thường' : '▼ thấp hơn mã thường') + ' · sức nặng ' + dct.so(x.nang * 100, 0) + '%' + (x.tu_ghep ? ' · máy tự ghép' : '')));
+    if (Math.abs(x.t) < (x.tu_ghep ? d.luat_ra_ghep : d.luat_ra)) ten.append(the('small', 'sap', 'đang yếu, sắp bị bỏ'));
+    const ray = the('div', 'ray'), vach = the('span', 'vach' + (it ? ' it' : pt < 50 ? ' sai' : '')), so = the('div', 'pt' + (!it && pt < 50 ? ' am' : ''), pt === null ? 'mới' : dct.so(pt, 0) + '%');
+    vach.style.width = (pt || 0) + '%';
+    ray.append(vach);
+    ray.setAttribute('aria-hidden', 'true');
+    so.append(the('small', '', n + ' phiên'));
+    li.append(ten, ray, so);
+    ul.append(li);
+  }
+  el.append(ul);
+  if (ds.length > dct.yt.HIEN) {
+    const nut = the('button', 'dct-btn', het ? 'Thu gọn' : 'Xem đủ ' + ds.length + ' yếu tố');
+    nut.type = 'button';
+    nut.addEventListener('click', () => { dct.yt.het[ve] = !het; dash.draw('yt-bang'); });
+    el.append(nut);
+  }
+});
+
+/* Ba lần đổi gần nhất của bộ đang dùng lúc đó, mỗi lần một dòng. Lý do từng lần nằm ở tin Telegram. */
+dash.draw('yt-su-kien', (el) => {
+  const the = dct.the, ds = dct.dong('to_moi_su_kien').filter((x) => x.dang_dung).slice(0, 3), ul = the('ul', 'dct-doi');
+  el.replaceChildren();
+  if (!ds.length) { el.append(the('p', 'dct-cap', dct.trong(dash.data('to_moi_su_kien'), 'Chưa có lần đổi nào.'))); return; }
+  for (const x of ds) {
+    const li = the('li');
+    li.append(the('b', x.viec === 'vao' ? 'duong' : x.viec === 'ra' ? 'am' : '', x.viec === 'vao' ? 'Vào' : x.viec === 'ra' ? 'Ra' : 'Đổi bộ'),
+      document.createTextNode(' ' + dct.ngayNgan(x.phien) + (x.viec === 'doi_loai' ? ': thị trường từ ' + dct.XU[x.tu] + ' sang ' + dct.XU[x.hc]
+        : ', vế ' + (x.ve === 'tang' ? 'tăng' : 'giảm') + ': ' + x.ten)));
+    if (!x.that) li.append(the('span', 'dct-cap', ' (máy tính lại)'));
+    ul.append(li);
+  }
+  el.append(ul);
+});
+})();</script>
+
+<script>(function () {
+/* Đủ dày, đủ vững: câu kết luận, thanh số phiên, bảng điều kiện, kết quả thật của hai tờ. */
+dash.draw('dv-chu', (el) => {
+  const d = dct.dong('to_moi')[0];
+  el.textContent = d ? d.chu : dct.trong(dash.data('to_moi'), 'Chưa có sổ.');
+});
+
+dash.draw('dv-thanh', (el) => {
+  const d = dct.dong('to_moi')[0], the = dct.the;
+  el.replaceChildren();
+  if (!d) return;
+  const ray = the('div', 'ray'), a = the('span', 'ghi'), b = the('span', 'xong');
+  a.style.width = Math.min(100, d.so_phien_so / d.can_phien * 100) + '%';
+  b.style.width = Math.min(100, d.so_phien / d.can_phien * 100) + '%';
+  ray.append(a, b);
+  ray.setAttribute('aria-hidden', 'true');
+  el.append(ray, the('p', 'dct-cap', 'Đã ghi ' + d.so_phien_so + '/' + d.can_phien + ' phiên, trong đó ' + d.so_phien + ' phiên đã biết kết quả.'));
+});
+
+dash.draw('dv-bang', (el) => {
+  const the = dct.the, ds = dct.dong('to_moi_dieu_kien').slice().sort((a, b) => a.thu_tu - b.thu_tu);
+  el.replaceChildren();
+  if (!ds.length) {
+    const td = the('td', 'dct-cap', dct.trong(dash.data('to_moi_dieu_kien'), 'Chưa có bảng điều kiện.')); td.colSpan = 3;
+    const tr = the('tr'); tr.append(td); el.append(tr); return;
+  }
+  for (const x of ds) {
+    const tr = the('tr');
+    tr.append(the('td', '', x.ten), the('td', '', x.can), the('td', x.dat ? 'duong' : '', (x.dat ? 'Đạt: ' : '') + x.co));
+    el.append(tr);
+  }
+});
+
+dash.draw('dv-ket-qua', (el) => {
+  const the = dct.the, ds = dct.dong('to_moi_cham').slice().sort((a, b) => a.thu_tu - b.thu_tu);
+  el.replaceChildren();
+  if (!ds.some((x) => x.n_5 > 0)) {
+    el.append(the('p', 'dct-cap', dct.trong(dash.data('to_moi_cham'), 'Kết quả thật của hai tờ sẽ hiện ở đây sau 5 phiên đầu tiên.')));
+    return;
+  }
+  const boc = the('div', 'dct-tbl'), bang = the('table'), dau = the('thead'), tr0 = the('tr'), than = the('tbody');
+  bang.setAttribute('aria-label', 'Kết quả thật của hai tờ so với trung bình rổ');
+  tr0.append(the('th', '', 'So với trung bình rổ, cùng những phiên đó'));
+  for (const h of [5, 10, 20]) tr0.append(the('th', 'r', 'Sau ' + h + ' phiên'));
+  dau.append(tr0);
+  for (const x of ds) {
+    const tr = the('tr');
+    tr.append(the('td', '', x.ten));
+    for (const h of [5, 10, 20]) {
+      const co = x['n_' + h] > 0, td = the('td', 'r', co ? dct.dau(x['hon_' + h] * 100, 1) + '%' : 'chưa có');
+      if (co) td.append(the('small', '', x['n_' + h] + ' phiên'));
+      tr.append(td);
+    }
+    than.append(tr);
+  }
+  bang.append(dau, than);
+  boc.append(bang);
+  el.append(boc, the('p', 'dct-cap', 'Vế nghiêng giảm tốt khi số âm: mã trong danh sách đi kém rổ.'));
+});
+})();</script>
+
+</main>
+</body>
+</html>
